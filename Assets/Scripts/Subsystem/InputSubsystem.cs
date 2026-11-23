@@ -46,7 +46,6 @@ public class InputSubsystem : WorldSubsystem<InputSubsystem>
     #endregion
 
     #region 工具
-
     private void UpdateInputAsset(InputState LastState, InputState NewState)
     {
         switch (LastState)
@@ -79,6 +78,5 @@ public class InputSubsystem : WorldSubsystem<InputSubsystem>
             break;
         }
     }
-
     #endregion
 }

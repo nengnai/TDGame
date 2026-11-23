@@ -37,6 +37,11 @@ public static class TDGameTags
     public static readonly FGameTag Search优先低血量 = new("Logic.Search.优先低血量");
     public static readonly FGameTag Search优先高血量 = new("Logic.Search.优先高血量");
     
+    
+    /* ---- 技能事件 ---- */
+    public static readonly FGameTag AbilityReceiveDamage = new("Game.Event.ReceiveDamage");
+    
+    
     /* ---- 动画事件 ---- */
     public static readonly FGameTag AnimatorFireEvent = new("Animator.Event.Fire");
 
@@ -49,15 +54,10 @@ public static class TDGameTags
     public static readonly FGameTag AnimDead = new("Animator.Animation.Dead");
 
 
-
-
-
+    
 
     /* ---- 关系所属 ---- */
     public static readonly FGameTag IsPlayer = new("Game.Relation.IsPlayer");
     public static readonly FGameTag IsAlly = new("Game.Relation.IsAlly");
-
-
-
-
+    
 }

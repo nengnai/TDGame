@@ -8,6 +8,10 @@ namespace TDGameLibrary
     public class EventSystem<T>
     {
         private Dictionary<FGameTag, HashSet<Action<T>>> ActionMap = new();
+        
+        private List<(FGameTag, Action<T>)> RemoveBuffer = new();
+        private bool IsTrigger = false;
+
 
         public void ListenAction(FGameTag TargetTag, Action<T> Action)
         {
@@ -21,14 +25,44 @@ namespace TDGameLibrary
 
             Actions.Add(Action);
         }
+        
+        public void UnlistenAction(FGameTag TargetTag, Action<T> Action)
+        {
+            if (Action == null) return;
+            if (!ActionMap.TryGetValue(TargetTag, out var Actions)) return;
+
+            if (IsTrigger)
+            {
+                RemoveBuffer.Add((TargetTag, Action));
+            }
+            else
+            {
+                Actions.Remove(Action);
+                if (Actions.Count == 0) ActionMap.Remove(TargetTag);
+            }
+        }
+
 
         public void TriggerAction(FGameTag TargetTag, T Value)
         {
-            if (!ActionMap.TryGetValue(TargetTag, out var Actions)) { return; }
-            foreach (var TargetAction in Actions)
+            IsTrigger = true;
             {
-                TargetAction.Invoke(Value);
+                if (!ActionMap.TryGetValue(TargetTag, out var Actions)) return;
+
+                foreach (var TargetAction in Actions)
+                {
+                    TargetAction.Invoke(Value);
+                }
             }
+            IsTrigger = false;
+            foreach (var TargetRemove in RemoveBuffer)
+            {
+                if (!ActionMap.TryGetValue(TargetRemove.Item1, out var Actions)) return;
+                Actions.Remove(TargetRemove.Item2);
+                if (Actions.Count == 0) ActionMap.Remove(TargetRemove.Item1);
+            }
+
+            RemoveBuffer = new();
         }
     }
 }

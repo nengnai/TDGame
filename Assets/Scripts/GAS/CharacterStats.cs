@@ -100,12 +100,14 @@ public class CharacterStats : MonoBehaviour
 {
     // 动画事件
     public EventSystem<AnimatorEventData> AnimatorEvent = new();
+    
+    // 初始技能
     public GA_BaseAttack NormalAttack;
-    FollowerEntity 寻路系统;
-
-
-
-    public LocalizedString Name; //@todo:替换为 unity 支持多语言的类型
+    public List<GameAbility> Skills = new();
+    public List<GameAbility> PSkills = new();
+    
+    // 初始信息
+    public LocalizedString Name;
     public float MaxHealth = 300.0f;
     public float CurrentHealth;
     public float MaxShield = 0.0f;
@@ -113,39 +115,30 @@ public class CharacterStats : MonoBehaviour
     public float Armor;
     public float MoveSpeed;
     public ArmorType ArmorKind;
-    
 
     // 阵营
     public FTeamID TeamID;
 
-
-
-
+    // 攻击属性
     public FDamageDefine BaseDamage = new(100.0f);
     public float DetectRange;
     public float ShootRange;
-
+    
     public float FinalFixed = 0.0f;              //造成最终伤害之前的独立增减伤乘区值
-
+    
     public Action OnDeath;
-    
     public bool IsSelected;
-
-
-    
     public bool IsDead;
-
-
-
-
+    
+    
     public readonly Dictionary<FName, float> AdditionalStats = new(); 
     private readonly Dictionary<FGameTag, ValueChange> Modifiers= new();
     private Dictionary<FGameTag, (Func<float> Get, Action<float> Set)> StatAccessors;
 
-
-    public List<GameAbility> Skills;
-    public List<GameAbility> PSkills;
-
+    // 组件引用
+    private FollowerEntity 寻路系统;
+    private AbilitySystemComponent ASC;
+    
     void Awake()
     {
         CurrentHealth = MaxHealth;
@@ -165,7 +158,7 @@ public class CharacterStats : MonoBehaviour
         };
 
         寻路系统 = GetComponentInParent<FollowerEntity>();
-        
+        ASC = GetComponentInParent<AbilitySystemComponent>();
     }
 
     void Start() 
@@ -290,6 +283,9 @@ public class CharacterStats : MonoBehaviour
 
         float FinalDamage = Mathf.FloorToInt((InDamage - Armor) * (1 + FinalFixed));
         FinalDamage = Mathf.Max(1.0f, FinalDamage);
+        
+        //@todo:想办法传递实际的伤害信息到 AbilityEventData 中
+        ASC.AbilityEvent.TriggerAction(TDGameTags.AbilityReceiveDamage, new AbilityEventData());
 
         CurrentHealth -= FinalDamage;
         if(CurrentHealth <= 0)
@@ -298,29 +294,11 @@ public class CharacterStats : MonoBehaviour
             DeathDetection();
         }
     }
-
-
+    
 
     public float 保留一位小数(float Value)
     {
         return Mathf.Floor(Value * 10f + 0.5f) / 10f;
     }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    
 }

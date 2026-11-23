@@ -36,6 +36,11 @@ public class 角色控制器 : MonoBehaviour
 
         普攻 = ASC.AddAbility(MyStats.NormalAttack);
         普攻实例 = ASC.GetLiveAbility(普攻) as GA_BaseAttack;
+
+        foreach (var Skill in MyStats.Skills)
+        {
+            ASC.AddAbility(Skill);
+        }
     }
 
     void Start()
