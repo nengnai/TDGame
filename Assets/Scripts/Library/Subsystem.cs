@@ -18,7 +18,15 @@ namespace TDGameLibrary
         {
             if (_Subsystem != null && _Subsystem != this)
             {
-                Destroy(gameObject); // 防止重复实例
+                // 防止重复实例
+                Destroy(this);
+
+                foreach (var c in gameObject.GetComponents<Component>())
+                {
+                    if (!(c is Transform)) return;
+                }
+                
+                Destroy(gameObject);
                 return;
             }
 
