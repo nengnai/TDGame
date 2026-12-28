@@ -26,6 +26,7 @@ public static class TDGameTags
     public static readonly FGameTag IsAttack = new("Game.Stats.IsAttack");
     public static readonly FGameTag IsDead = new("Game.Stats.IsDead");
     public static readonly FGameTag IsUsingSkill = new("Game.Stats.IsUsingSkill");
+    public static readonly FGameTag IsUsingPSkill = new("Game.Stats.IsUsingPSkill");
     
     /* ---- 索敌逻辑 ---- */
     public static readonly FGameTag Search优先近距离 = new("Logic.Search.优先近距离");
@@ -52,6 +53,8 @@ public static class TDGameTags
     public static readonly FGameTag AnimShooting = new("Animator.Animation.Shooting");
     public static readonly FGameTag AnimStun = new("Animator.Animation.Stun");
     public static readonly FGameTag AnimDead = new("Animator.Animation.Dead");
+    public static readonly FGameTag AnimPSkill = new("Animator.Animation.PSkill");
+
 
 
     

@@ -33,8 +33,8 @@ public class SearchingTarget : MonoBehaviour
         public CharacterStats Target;
         public float Time;
     }
-    private Dictionary<GA_BaseAttack, SearchingResult> 目标缓存 = new();
-    private List<GA_BaseAttack> 预备删除缓存 = new();
+    private Dictionary<IWeaponAttackInterface, SearchingResult> 目标缓存 = new();
+    private List<IWeaponAttackInterface> 预备删除缓存 = new();
 
 
     void Awake()
@@ -72,9 +72,8 @@ public class SearchingTarget : MonoBehaviour
 
 
 
-    public CharacterStats ScanWithWeapon(GA_BaseAttack Weapon)
+    public CharacterStats ScanWithWeapon(IWeaponAttackInterface Weapon)
     {
-        if(!Weapon) return null;
         if(!Myself) return null;
 
         SearchingResult Cache;
@@ -116,7 +115,7 @@ public class SearchingTarget : MonoBehaviour
 
 
 
-    CharacterStats SelectNormalShootTarget(List<CharacterStats> Candidates, GA_BaseAttack Weapon, CharacterStats Self)
+    CharacterStats SelectNormalShootTarget(List<CharacterStats> Candidates, IWeaponAttackInterface Weapon, CharacterStats Self)
     {
         if(Candidates.Count == 0) return null;
         CharacterStats BestTarget = null;

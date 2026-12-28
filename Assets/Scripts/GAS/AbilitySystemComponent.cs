@@ -6,7 +6,7 @@ using TDGameLibrary;
 
 public struct AbilityEventData
 {
-    
+
 }
 
 public partial class AbilitySystemComponent : MonoBehaviour

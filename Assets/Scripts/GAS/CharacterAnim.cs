@@ -65,13 +65,17 @@ public class CharacterAnim : MonoBehaviour
                 动画系统.Play("Shoot.Empty", 1);
             });
             }
+            else if(当前动画 == TDGameTags.AnimPSkill)
+            {
+                
+            }
             else if(当前动画 != TDGameTags.AnimIdle)
             {
                 动画系统.CrossFade("MoveEnd", 0.1f, 0, 0f);
                 当前动画 = TDGameTags.AnimIdle;
             }
         }
-        else
+        else if(Controller.MyTarget != null)
         {
             if(当前动画 != TDGameTags.AnimShooting)
             {

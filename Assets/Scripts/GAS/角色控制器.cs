@@ -81,6 +81,13 @@ public class 角色控制器 : MonoBehaviour
             LookAtTarget(面向位置.Value);
         }
 
+        if(MyStats.PSkills.Count != 0)
+        {
+            /*遍历看哪个条件满足了就触发 同时需求没有其他被动/主动技能在释放*/
+        }
+
+
+
 
         /*  ---- 主动/被动技能检测和释放 ---- */
         if(!MyTarget && !寻路系统.hasPath && !手动移动指令)

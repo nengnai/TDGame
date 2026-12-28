@@ -4,7 +4,8 @@
 
 using TDGameLibrary;
 using UnityEngine;
-interface IWeaponAttackInterface
+
+public interface IWeaponAttackInterface
 {
     float GetShootRange();
     float GetDetectRange();
@@ -25,6 +26,7 @@ public class GA_BaseAttack : GameAbility, IWeaponAttackInterface
     private int BurstCount = 0;
     
     private CharacterStats MyStats;
+    private Controller 角色控制器;
     private SearchingTarget SearchingTarget;
 
 
@@ -38,14 +40,17 @@ public class GA_BaseAttack : GameAbility, IWeaponAttackInterface
         CancelTags.AddTag(TDGameTags.IsStun);
         CancelTags.AddTag(TDGameTags.IsDead);
         CancelTags.AddTag(TDGameTags.IsUsingSkill);
+        CancelTags.AddTag(TDGameTags.IsUsingPSkill);
 
         BlockedByTags.AddTag(TDGameTags.IsMove);
         BlockedByTags.AddTag(TDGameTags.IsStun);
         BlockedByTags.AddTag(TDGameTags.IsDead);
         BlockedByTags.AddTag(TDGameTags.IsUsingSkill);
+        BlockedByTags.AddTag(TDGameTags.IsUsingPSkill);
         
         MyStats = Owner.GetComponent<CharacterStats>();
         SearchingTarget = Owner.GetComponent<SearchingTarget>();
+        角色控制器 = Owner.GetComponent<Controller>();
     }
 
     public sealed override bool CanActivate()  
@@ -56,6 +61,11 @@ public class GA_BaseAttack : GameAbility, IWeaponAttackInterface
     
     public override void Activate()
     {
+        Vector3 朝向 = 角色控制器.MyTarget.transform.position;
+        朝向.y = Owner.transform.position.y;
+        角色控制器.LookAtTarget(朝向);
+
+
         // 定时器有效则证明还在转 CD
         if (ShootDelayHandle.IsValid()) return;
         if (BurstDelayHandle.IsValid()) return;
@@ -131,6 +141,6 @@ public class GA_BaseAttack : GameAbility, IWeaponAttackInterface
         
         MyStats.AnimatorEvent?.TriggerAction(TDGameTags.AnimatorFireEvent, AnimatorData);
         
-        Target.DecreaseHealth(MyStats.BaseDamage.GetCurrentDamage(Target.ArmorKind));
+        Target.DecreaseHealth(MyStats.BaseDamage.GetCurrentDamage(Target.ArmorKind), false);
     }
 }

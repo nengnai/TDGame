@@ -125,8 +125,10 @@ public class CharacterStats : MonoBehaviour
     public float ShootRange;
     
     public float FinalFixed = 0.0f;              //造成最终伤害之前的独立增减伤乘区值
-    
-    public Action OnDeath;
+
+
+
+    public Action Death;
     public bool IsSelected;
     public bool IsDead;
     
@@ -137,7 +139,7 @@ public class CharacterStats : MonoBehaviour
 
     // 组件引用
     private FollowerEntity 寻路系统;
-    private AbilitySystemComponent ASC;
+    [HideInInspector] public AbilitySystemComponent ASC;
     
     void Awake()
     {
@@ -263,25 +265,10 @@ public class CharacterStats : MonoBehaviour
 
 
 
-
-
-
-
-
-    public void DeathDetection()
-    {
-        if (CurrentHealth <= 0 && IsDead != true)
-        {
-            IsDead = true;
-            OnDeath?.Invoke();
-        }
-    }
-
-
-    public void DecreaseHealth(float InDamage)
+    public void DecreaseHealth(float InDamage, bool IsTrueDamage)
     {
 
-        float FinalDamage = Mathf.FloorToInt((InDamage - Armor) * (1 + FinalFixed));
+        float FinalDamage = IsTrueDamage ? InDamage : Mathf.FloorToInt((InDamage - Armor) * (1 + FinalFixed));
         FinalDamage = Mathf.Max(1.0f, FinalDamage);
         
         //@todo:想办法传递实际的伤害信息到 AbilityEventData 中
@@ -292,6 +279,18 @@ public class CharacterStats : MonoBehaviour
         {
             CurrentHealth = 0;
             DeathDetection();
+        }
+    }
+
+    
+
+
+    public void DeathDetection()
+    {
+        if (CurrentHealth <= 0 && IsDead != true)
+        {
+            IsDead = true;
+            Death?.Invoke();
         }
     }
     

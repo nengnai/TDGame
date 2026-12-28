@@ -7773,7 +7773,7 @@ Transform:
   m_GameObject: {fileID: 1337504524}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -17.108, y: 0.29274988, z: -3.7}
+  m_LocalPosition: {x: -15.62, y: 0.29274988, z: -3.7}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -10734,7 +10734,6 @@ GameObject:
   - component: {fileID: 1934254146}
   - component: {fileID: 1934254145}
   - component: {fileID: 1934254144}
-  - component: {fileID: 1934254143}
   m_Layer: 7
   m_Name: Misaki_AI
   m_TagString: Untagged
@@ -10773,18 +10772,6 @@ MonoBehaviour:
   MyTarget: {fileID: 0}
   "\u6700\u5927\u8F6C\u5411\u901F\u5EA6": 800
   "\u6700\u5C0F\u8F6C\u5411\u901F\u5EA6": 300
---- !u!114 &1934254143
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1934254140}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fa1eb6f172ae35745ba42a564e8eb94f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!114 &1934254144
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10886,6 +10873,7 @@ MonoBehaviour:
   FinalFixed: 0
   IsSelected: 0
   IsDead: 0
+  ASC: {fileID: 0}
   references:
     version: 2
     RefIds: []
@@ -11577,7 +11565,6 @@ GameObject:
   - component: {fileID: 6116595100210889223}
   - component: {fileID: 7817367282564755051}
   - component: {fileID: 231665173741645491}
-  - component: {fileID: 3936956997214273608}
   m_Layer: 7
   m_Name: Misaki_AI
   m_TagString: Untagged
@@ -13787,18 +13774,6 @@ Transform:
   - {fileID: 5468970817189653419}
   m_Father: {fileID: 1840108381343587086}
   m_LocalEulerAnglesHint: {x: -85.658005, y: 172.63988, z: -7.5792394}
---- !u!114 &3936956997214273608
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 212633480567366687}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fa1eb6f172ae35745ba42a564e8eb94f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1 &3961278031127628531
 GameObject:
   m_ObjectHideFlags: 0
@@ -14797,6 +14772,7 @@ MonoBehaviour:
   FinalFixed: 0
   IsSelected: 0
   IsDead: 0
+  ASC: {fileID: 0}
   references:
     version: 2
     RefIds: []
