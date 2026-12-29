@@ -103,8 +103,8 @@ public class PlayerController : MonoBehaviour
                         continue;
                     }
 
-                    角色控制器 控制器 = Hit.collider.GetComponentInChildren<角色控制器>();
-                    控制器.SetMoveTargetLocation(HitInfo.point);
+                    Controller 控制器 = Hit.collider.GetComponentInChildren<Controller>();
+                    控制器.设置移动地点(HitInfo.point);
                 }
             }
             else if(选中的建筑.Count > 0)

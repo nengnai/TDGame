@@ -7,6 +7,9 @@ public partial class Controller : MonoBehaviour
 {
     void UpdateMoveState()
     {
+
+        动画控制器.SetFloat("MoveSpeed", 寻路系统.velocity.magnitude);
+
         // 判定是否在移动,以及是否走完
         if (!GetIsMoving() || 寻路系统.reachedDestination)
         {
@@ -17,7 +20,7 @@ public partial class Controller : MonoBehaviour
         }
 
 
-        if (ASC.Tags.HasTagExact(TDGameTags.IsStun) || ASC.Tags.HasTagExact(TDGameTags.IsDead))
+        if (ASC.Tags.HasTagExact(TDGameTags.IsStun))
         {
             寻路系统.isStopped = true;
             return;
@@ -106,5 +109,22 @@ public partial class Controller : MonoBehaviour
         setting.locked = false;
         setting.priority = 0.5f;
         寻路系统.rvoSettings = setting;
+    }
+
+
+    public void 设置移动地点(Vector3 TargetLocation, bool IsManual = true)
+    {
+        if (TargetLocation == 移动目标地点)
+        {
+            寻路系统.SetPath(null);
+            停止移动();
+            手动移动指令 = false;
+            return;
+        }
+        移动目标地点 = TargetLocation;
+        手动移动指令 = IsManual;
+        MyTarget = null;
+        开始移动();
+        寻路系统.SetDestination(移动目标地点);
     }
 }

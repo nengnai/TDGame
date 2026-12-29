@@ -23,10 +23,11 @@ public class GA_BaseAttack : GameAbility, IWeaponAttackInterface
     
     private FTimerHandle BurstDelayHandle;
     private FTimerHandle ShootDelayHandle;
+    private FTimerHandle AttackEndHandle;
     private int BurstCount = 0;
     
     private CharacterStats MyStats;
-    private Controller 角色控制器;
+    private Controller 控制器;
     private SearchingTarget SearchingTarget;
 
 
@@ -50,7 +51,7 @@ public class GA_BaseAttack : GameAbility, IWeaponAttackInterface
         
         MyStats = Owner.GetComponent<CharacterStats>();
         SearchingTarget = Owner.GetComponent<SearchingTarget>();
-        角色控制器 = Owner.GetComponent<Controller>();
+        控制器 = Owner.GetComponent<Controller>();
     }
 
     public sealed override bool CanActivate()  
@@ -61,14 +62,27 @@ public class GA_BaseAttack : GameAbility, IWeaponAttackInterface
     
     public override void Activate()
     {
-        Vector3 朝向 = 角色控制器.MyTarget.transform.position;
-        朝向.y = Owner.transform.position.y;
-        角色控制器.LookAtTarget(朝向);
+        控制器.MyTarget = SearchingTarget.ScanWithWeapon(this);
+        if(控制器.MyTarget == null)
+        {
+            EndAbility();
+            return;
+        }
 
 
         // 定时器有效则证明还在转 CD
         if (ShootDelayHandle.IsValid()) return;
         if (BurstDelayHandle.IsValid()) return;
+
+        if(ShootDelayHandle.IsValid() || BurstDelayHandle.IsValid())
+        {
+            控制器.动画控制器.SetBool("AttackStartCD", true);
+            return;
+        }
+        else
+        {
+            控制器.动画控制器.SetBool("AttackStartCD", false);
+        }
         
         // 定时器无效则说明可以开火
         TryShoot();
@@ -140,6 +154,7 @@ public class GA_BaseAttack : GameAbility, IWeaponAttackInterface
         AnimatorData.AnimatorTime = GetFireDelay(IsBurst);
         
         MyStats.AnimatorEvent?.TriggerAction(TDGameTags.AnimatorFireEvent, AnimatorData);
+        
         
         Target.DecreaseHealth(MyStats.BaseDamage.GetCurrentDamage(Target.ArmorKind), false);
     }

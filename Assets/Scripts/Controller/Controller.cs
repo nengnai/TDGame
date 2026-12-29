@@ -10,6 +10,7 @@ public partial class Controller : MonoBehaviour
     SearchingTarget 寻敌系统;
     AbilitySystemComponent ASC;
     FollowerEntity 寻路系统;
+    [HideInInspector]public Animator 动画控制器;
     
     
     Vector3 移动目标地点;
@@ -36,11 +37,12 @@ public partial class Controller : MonoBehaviour
         寻敌系统 = GetComponent<SearchingTarget>();
         ASC = GetComponent<AbilitySystemComponent>();
         寻路系统 = GetComponentInParent<FollowerEntity>();
+        动画控制器 = GetComponent<Animator>();
         
         普攻 = ASC.AddAbility(MyStats.NormalAttack);
         普攻实例 = ASC.GetLiveAbility(普攻) as GA_BaseAttack;
         
-        MyStats.Death += Death;
+        //MyStats.Death += Death;
     }
     
     void Start()
@@ -58,24 +60,36 @@ public partial class Controller : MonoBehaviour
             检测技能触发();
         }
 
-        if (ASC.Tags.HasTagExact(TDGameTags.IsDead)) return;
+        if (ASC.Tags.HasTagExact(TDGameTags.IsDead))
+        {
+            Death();
+            return;
+        }
+
+        if(MyTarget != null && 
+        !ASC.Tags.HasTagExact(TDGameTags.IsStun) &&
+        !ASC.Tags.HasTagExact(TDGameTags.IsUsingSkill) &&
+        !ASC.Tags.HasTagExact(TDGameTags.IsUsingPSkill))
+        {
+            朝向();
+        }
         
         UpdateMoveState();
+        UpdateAttackState();
     }
-
-
 
 
 
     void 检测技能触发()
     {
-        MyStats.NormalAttack.Activate();
-
+        ASC.ActivateAbility(普攻);
         if(MyStats.PSkills.Count == 0) return;
 
-        foreach(var PSkill in MyStats.PSkills)
+        foreach(GameAbility PSkill in MyStats.PSkills)
         {
-            PSkill.Activate();
+            FAbilityHandle PSkills = ASC.AddAbility(PSkill); 
+            ASC.ActivateAbility(PSkills);
+            ASC.RemoveAbility(PSkills);
         }
     }
 
@@ -91,7 +105,15 @@ public partial class Controller : MonoBehaviour
         MyTarget = null;
     }
     
-
+    void 朝向()
+    {
+        if(MyTarget != null)
+        {
+            Vector3 Facing = MyTarget.transform.position;
+            Facing.y = MyStats.transform.position.y;
+            LookAtTarget(Facing);
+        }
+    }
 
     public void LookAtTarget(Vector3 Target)
     {

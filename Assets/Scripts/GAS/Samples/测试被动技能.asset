@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 970f346189d06694689d927dd485ccbc, type: 3}
   m_Name: "\u6D4B\u8BD5\u88AB\u52A8\u6280\u80FD"
   m_EditorClassIdentifier: 
-  Policy: 0
+  Policy: 1
   RequiredTags:
     SerializedTags: []
   BlockedByTags:

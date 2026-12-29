@@ -7,7 +7,7 @@ public class CharacterAnim : MonoBehaviour
     FollowerEntity 寻路系统;
     Animator 动画系统;
     FGameTag 当前动画;
-    角色控制器 Controller;
+    Controller Controller;
     AbilityTimeManager 计时器;
     FTimerHandle 收枪计时;
 
@@ -17,7 +17,7 @@ public class CharacterAnim : MonoBehaviour
         MyStats = GetComponent<CharacterStats>();
         寻路系统 = GetComponentInParent<FollowerEntity>();
         动画系统 = GetComponent<Animator>();
-        Controller = GetComponent<角色控制器>();
+        Controller = GetComponent<Controller>();
         计时器 = new();
 
         当前动画 = TDGameTags.AnimIdle;
