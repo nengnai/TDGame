@@ -43,10 +43,10 @@ public class GameAbility : ScriptableObject
     public virtual bool CanActivate()
     {
         if (!Owner) return false;
-
+        
         if (!RequiredTags.IsEmpty && !Owner.Tags.MatchAllContainer(RequiredTags)) return false;
         if (!BlockedByTags.IsEmpty && Owner.Tags.MatchAnyContainer(BlockedByTags)) return false;
-
+        
         return true;
     }
 

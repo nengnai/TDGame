@@ -9,9 +9,8 @@ public partial class Controller : MonoBehaviour
     
     void UpdateMoveState()
     {
-
         动画控制器.SetFloat("MoveSpeed", 寻路系统.velocity.magnitude);
-
+        
         // 判定是否在移动,以及是否走完
         if (GetIsMoving() != IsMovingCache)
         {
@@ -24,8 +23,7 @@ public partial class Controller : MonoBehaviour
                 return;
             }
         }
-
-
+        
         if (ASC.Tags.HasTagExact(TDGameTags.IsStun))
         {
             寻路系统.isStopped = true;
@@ -33,20 +31,9 @@ public partial class Controller : MonoBehaviour
         }
         寻路系统.isStopped = false;
         
-        if(!ASC.Tags.HasTagExact(TDGameTags.IsMove)) ASC.Tags.AddTag(TDGameTags.IsMove);
+        // 移动的话给他加上移动 Tag 
+        if (GetIsMoving()) ASC.Tags.AddTag(TDGameTags.IsMove);
         
-        //@todo:研究一下这个能不能删
-        /*if(寻路系统.hasPath && !ASC.Tags.HasTagExact(TDGameTags.IsStun) && !ASC.Tags.HasTagExact(TDGameTags.IsDead))
-        {
-            if (寻路系统.reachedDestination && 寻路系统.hasPath)
-            {
-                寻路系统.SetPath(null);
-                停止移动();
-                手动移动指令 = false;
-            }
-        }*/
-
-
         if (MyTarget && !手动移动指令)
         {
             var TargetDistance = Vector3.Distance(MyStats.transform.position, MyTarget.transform.position);
