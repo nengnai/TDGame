@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Text;
 using UnityEngine;
 using TDGameLibrary;
 using UnityEngine.Localization;
@@ -96,7 +97,7 @@ public struct AnimatorEventData
 
 
 
-public class CharacterStats : MonoBehaviour
+public class CharacterStats : MonoBehaviour, ICharacterDebugString
 {
     // 动画事件
     public EventSystem<AnimatorEventData> AnimatorEvent = new();
@@ -300,4 +301,9 @@ public class CharacterStats : MonoBehaviour
         return Mathf.Floor(Value * 10f + 0.5f) / 10f;
     }
     
+    // Debug 显示
+    public void GetDebugString(StringBuilder Builder)
+    {
+        Builder.Append("\n").Append("HP     ").Append((CurrentHealth)).Append(" / ").Append((MaxHealth));
+    }
 }
