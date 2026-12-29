@@ -107,6 +107,8 @@ public partial class Controller : MonoBehaviour
 
     public void 设置移动地点(Vector3 TargetLocation, bool IsManual = true)
     {
+        if(ASC.Tags.HasTagExact(TDGameTags.IsDead)) return;
+        
         if (TargetLocation == 移动目标地点)
         {
             寻路系统.SetPath(null);

@@ -12,7 +12,6 @@ public partial class Controller : MonoBehaviour
     FollowerEntity 寻路系统;
     [HideInInspector]public Animator 动画控制器;
     
-    
     Vector3 移动目标地点;
     bool 手动移动指令;
     
@@ -26,9 +25,8 @@ public partial class Controller : MonoBehaviour
     GA_BaseAttack 普攻实例;
     
     
-    
-    float 检测时间 = 0.0f;
-    float 当前检测时间 = 0.1f;
+    [HideInInspector] FTimerHandle 周期;
+    public float 检测周期时间 = 0.1f;
     
     
     void Awake()
@@ -41,28 +39,25 @@ public partial class Controller : MonoBehaviour
         
         普攻 = ASC.AddAbility(MyStats.NormalAttack);
         普攻实例 = ASC.GetLiveAbility(普攻) as GA_BaseAttack;
-        
-        //MyStats.Death += Death;
+
+        MyStats.Death += Death;
     }
     
     void Start()
     {
         停止攻击();
         停止移动();
+        周期 = TimerSubsystem.GetSubsystem().AddTimer(检测周期时间, true, false, ()=>{
+            检测技能触发();            
+            });
     }
     
     void Update()
     {
-        检测时间 += Time.deltaTime;
-        if(检测时间 >= 当前检测时间)
-        {
-            检测时间 = 0.0f;
-            检测技能触发();
-        }
+
 
         if (ASC.Tags.HasTagExact(TDGameTags.IsDead))
         {
-            Death();
             return;
         }
 
