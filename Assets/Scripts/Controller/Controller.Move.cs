@@ -12,12 +12,12 @@ public partial class Controller : MonoBehaviour
         动画控制器.SetFloat("MoveSpeed", 寻路系统.velocity.magnitude);
         
         // 判定是否在移动,以及是否走完
+        if (GetIsMoving() && 寻路系统.reachedDestination)寻路系统.SetPath(null);
         if (GetIsMoving() != IsMovingCache)
         {
             IsMovingCache = GetIsMoving();
-            if (!GetIsMoving() || 寻路系统.reachedDestination)
+            if (!GetIsMoving())
             {
-                if (寻路系统.reachedDestination) 寻路系统.SetPath(null);
                 停止移动();
                 手动移动指令 = false;
                 return;
@@ -33,7 +33,12 @@ public partial class Controller : MonoBehaviour
         
         // 移动的话给他加上移动 Tag 
         if (GetIsMoving()) ASC.Tags.AddTag(TDGameTags.IsMove);
+        else
+        {
+            ASC.Tags.RemoveTag(TDGameTags.IsMove);
+        }
         
+        // 自动追击
         if (MyTarget && !手动移动指令)
         {
             var TargetDistance = Vector3.Distance(MyStats.transform.position, MyTarget.transform.position);
@@ -57,7 +62,7 @@ public partial class Controller : MonoBehaviour
             }
         }
     }
-
+    
     bool GetIsMoving()
     {
         return 寻路系统.hasPath;

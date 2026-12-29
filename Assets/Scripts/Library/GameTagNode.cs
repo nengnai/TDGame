@@ -336,6 +336,11 @@ public class GameTagContainer : IEnumerable<FGameTag>, ISerializationCallbackRec
             CurrentNode = CurrentNode.InParent;
         }
     }
+    public static GameTagContainer operator +(FGameTag Tag, GameTagContainer Container)
+    {
+        Container.AddTag(Tag);
+        return Container;
+    }
 
     public void RemoveTag(FGameTag Tag)
     {
@@ -358,7 +363,11 @@ public class GameTagContainer : IEnumerable<FGameTag>, ISerializationCallbackRec
             CurrentNode = CurrentNode.InParent;
         }
     }
-
+    public static GameTagContainer operator -(FGameTag Tag, GameTagContainer Container)
+    {
+        Container.RemoveTag(Tag);
+        return Container;
+    }
 
     // 包含匹配：拥有子标签时，父标签同样为真(标签继承)
     public bool HasTag(FGameTag Tag)
