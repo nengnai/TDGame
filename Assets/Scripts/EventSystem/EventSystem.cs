@@ -26,6 +26,12 @@ namespace TDGameLibrary
             Actions.Add(Action);
         }
         
+        public static EventSystem<T> operator +(EventSystem<T> sys, (FGameTag tag, Action<T> action) pair)
+        {
+            sys.ListenAction(pair.tag, pair.action);
+            return sys;
+        }
+        
         public void UnlistenAction(FGameTag TargetTag, Action<T> Action)
         {
             if (Action == null) return;
@@ -40,6 +46,12 @@ namespace TDGameLibrary
                 Actions.Remove(Action);
                 if (Actions.Count == 0) ActionMap.Remove(TargetTag);
             }
+        }
+        
+        public static EventSystem<T> operator -(EventSystem<T> sys, (FGameTag tag, Action<T> action) pair)
+        {
+            sys.UnlistenAction(pair.tag, pair.action);
+            return sys;
         }
 
 

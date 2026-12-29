@@ -5,18 +5,24 @@ using UnityEngine;
 
 public partial class Controller : MonoBehaviour
 {
+    private bool IsMovingCache = false;
+    
     void UpdateMoveState()
     {
 
         动画控制器.SetFloat("MoveSpeed", 寻路系统.velocity.magnitude);
 
         // 判定是否在移动,以及是否走完
-        if (!GetIsMoving() || 寻路系统.reachedDestination)
+        if (GetIsMoving() != IsMovingCache)
         {
-            if (寻路系统.reachedDestination) 寻路系统.SetPath(null);
-            停止移动();
-            手动移动指令 = false;
-            return;
+            IsMovingCache = GetIsMoving();
+            if (!GetIsMoving() || 寻路系统.reachedDestination)
+            {
+                if (寻路系统.reachedDestination) 寻路系统.SetPath(null);
+                停止移动();
+                手动移动指令 = false;
+                return;
+            }
         }
 
 

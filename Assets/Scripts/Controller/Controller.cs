@@ -130,21 +130,4 @@ public partial class Controller : MonoBehaviour
 
         transform.parent.rotation = Quaternion.RotateTowards(transform.parent.rotation, TargetRotation, 转向速度 * Time.deltaTime);
     }
-
-
-    public void SetMoveTargetLocation(Vector3 TargetLocation, bool IsManual = true)
-    {
-        if (TargetLocation == 移动目标地点)
-        {
-            寻路系统.SetPath(null);
-            停止移动();
-            手动移动指令 = false;
-            return;
-        }
-        移动目标地点 = TargetLocation;
-        手动移动指令 = IsManual;
-        MyTarget = null;
-        开始移动();
-        寻路系统.SetDestination(移动目标地点);
-    }
 }

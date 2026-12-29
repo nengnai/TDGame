@@ -42,7 +42,7 @@ public class GA_Test_Passive : GameAbility, ISerializationCallbackReceiver
 
         if (!MyStats) return;
 
-        Owner.AbilityEvent.ListenAction(TDGameTags.AbilityReceiveDamage, OnReceiveDamage);
+        Owner.AbilityEvent += (TDGameTags.AbilityReceiveDamage, OnReceiveDamage);
     }
 
 
@@ -51,7 +51,7 @@ public class GA_Test_Passive : GameAbility, ISerializationCallbackReceiver
         base.OnRemoveAbility();
 
         // 反注册受击监听,否则实例被 Destroy 后监听还留在 Owner 的事件表上
-        if (Owner) Owner.AbilityEvent.UnlistenAction(TDGameTags.AbilityReceiveDamage, OnReceiveDamage);
+        if (Owner) Owner.AbilityEvent -= (TDGameTags.AbilityReceiveDamage, OnReceiveDamage);
 
         CooldownHandle = default;
         MyStats = null;

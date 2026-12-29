@@ -24,7 +24,7 @@ public class CharacterAnim : MonoBehaviour
         动画系统.CrossFade("Idle", 0.1f, 0, 0f);
         
         // 监听射击事件
-        MyStats.AnimatorEvent.ListenAction(TDGameTags.AnimatorFireEvent, ShootAnim);
+        MyStats.AnimatorEvent += (TDGameTags.AnimatorFireEvent, ShootAnim);
     }
 
     void Update()
