@@ -47,9 +47,7 @@ public partial class Controller : MonoBehaviour
     {
         停止攻击();
         停止移动();
-        周期 = TimerSubsystem.GetSubsystem().AddTimer(检测周期时间, true, false, ()=>{
-            检测技能触发();            
-            });
+        周期 = TimerSubsystem.GetSubsystem().AddTimer(检测周期时间, true, false, 检测技能触发);
     }
     
     void Update()
