@@ -45,6 +45,9 @@ public static class TDGameTags
     
     /* ---- 动画事件 ---- */
     public static readonly FGameTag AnimatorFireEvent = new("Animator.Event.Fire");
+    public static readonly FGameTag AnimatorAttackEndEvent = new("Animator.Event.AttackEnd");
+    public static readonly FGameTag AnimatorRevivedEvent = new("Animator.Event.Revived");
+
 
 
     /* ---- 动画 ---- */

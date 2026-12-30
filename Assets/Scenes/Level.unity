@@ -10733,6 +10733,8 @@ GameObject:
   - component: {fileID: 1934254145}
   - component: {fileID: 1934254147}
   - component: {fileID: 1934254149}
+  - component: {fileID: 1934254150}
+  - component: {fileID: 1934254151}
   m_Layer: 7
   m_Name: Misaki_AI
   m_TagString: Untagged
@@ -10863,9 +10865,39 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   MyTarget: {fileID: 0}
   "\u52A8\u753B\u63A7\u5236\u5668": {fileID: 0}
+  AttackEnd: {fileID: 0}
   "\u6700\u5927\u8F6C\u5411\u901F\u5EA6": 800
   "\u6700\u5C0F\u8F6C\u5411\u901F\u5EA6": 300
   "\u68C0\u6D4B\u5468\u671F\u65F6\u95F4": 0.1
+--- !u!114 &1934254150
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1934254140}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 62d5c52492ff42588a68c00659c18574, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  TargetTransform: {fileID: 0}
+  ViewCamera: {fileID: 0}
+  WorldOffset: {x: 0, y: 1, z: 0}
+  ScreenOffset: {x: 0, y: 0}
+  FontAsset: {fileID: 0}
+--- !u!114 &1934254151
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1934254140}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a5ff99fcf179dc74d928202c6b082213, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &1966265996
 GameObject:
   m_ObjectHideFlags: 0
@@ -11554,6 +11586,7 @@ GameObject:
   - component: {fileID: 7817367282564755053}
   - component: {fileID: 7817367282564755052}
   - component: {fileID: 7817367282564755054}
+  - component: {fileID: 7817367282564755055}
   m_Layer: 7
   m_Name: Misaki_AI
   m_TagString: Untagged
@@ -16138,6 +16171,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   MyTarget: {fileID: 0}
   "\u52A8\u753B\u63A7\u5236\u5668": {fileID: 0}
+  AttackEnd: {fileID: 0}
   "\u6700\u5927\u8F6C\u5411\u901F\u5EA6": 800
   "\u6700\u5C0F\u8F6C\u5411\u901F\u5EA6": 300
   "\u68C0\u6D4B\u5468\u671F\u65F6\u95F4": 0.1
@@ -16180,6 +16214,18 @@ MonoBehaviour:
   WorldOffset: {x: 0, y: 1, z: 0}
   ScreenOffset: {x: 0, y: 0}
   FontAsset: {fileID: 0}
+--- !u!114 &7817367282564755055
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 212633480567366687}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a5ff99fcf179dc74d928202c6b082213, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &7833593277753888918
 GameObject:
   m_ObjectHideFlags: 0

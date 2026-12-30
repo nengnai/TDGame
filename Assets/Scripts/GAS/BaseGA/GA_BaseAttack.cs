@@ -154,8 +154,21 @@ public class GA_BaseAttack : GameAbility, IWeaponAttackInterface
         AnimatorData.AnimatorTime = GetFireDelay(IsBurst);
         
         MyStats.AnimatorEvent?.TriggerAction(TDGameTags.AnimatorFireEvent, AnimatorData);
-        
-        
+
+        float AttackEnd播放倍率 = 1f;
+
+        /*if (AttackEndHandle.IsValid())
+        {
+            AttackEndHandle.RemoveTimer();
+        }
+        AttackEndHandle = TimeManager.AddTimer(控制器.AttackEnd.length * AttackEnd播放倍率 + 2f, false, false, AimDown);
+        */
         Target.DecreaseHealth(MyStats.BaseDamage.GetCurrentDamage(Target.ArmorKind), false);
+    }
+
+
+    void AimDown()
+    {
+        控制器.动画控制器.SetTrigger("AttackEnd");
     }
 }

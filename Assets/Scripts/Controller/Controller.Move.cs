@@ -9,7 +9,7 @@ public partial class Controller : MonoBehaviour
     
     void UpdateMoveState()
     {
-        动画控制器.SetFloat("MoveSpeed", 寻路系统.velocity.magnitude);
+        
         
         // 判定是否在移动,以及是否走完
         if (GetIsMoving() && 寻路系统.reachedDestination)寻路系统.SetPath(null);
