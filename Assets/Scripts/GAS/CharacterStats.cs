@@ -113,8 +113,8 @@ public class CharacterStats : MonoBehaviour, ICharacterDebugString
     public float CurrentHealth;
     public float MaxShield = 0.0f;
     public float CurrentShield;
-    public float Armor;
-    public float MoveSpeed;
+    public float Armor = 0.0f;
+    public float MoveSpeed = 5.0f;
     public ArmorType ArmorKind;
 
     // 阵营
@@ -130,8 +130,8 @@ public class CharacterStats : MonoBehaviour, ICharacterDebugString
 
 
     public Action Death;
-    public bool IsSelected;
-    public bool IsDead;
+    public bool IsSelected = false;
+    public bool IsDead = false;
     
     
     public readonly Dictionary<FName, float> AdditionalStats = new(); 

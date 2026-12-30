@@ -1,7 +1,9 @@
+// 用于动画控制
+
+using System;
+using System.Collections.Generic;
 using Pathfinding;
-using TDGameLibrary;
 using UnityEngine;
-using UnityEngine.EventSystems;
 
 public class AnimationController : MonoBehaviour
 {
@@ -11,10 +13,57 @@ public class AnimationController : MonoBehaviour
     AbilitySystemComponent ASC;
     CharacterStats MyStats;
     Controller 控制器;
+    
+    [NonSerialized] public AbilityTimeManager TimeManager;
+
+    /*
+     * Animator 字符串哈希缓存
+     */
+    private static readonly int AttackSpeed = Animator.StringToHash("AttackSpeed");
 
 
+    /*
+     * 动画时长获取
+     * 牛魔的,Unity 神了
+     */
+    [SerializeField] private AnimationClip Shooting;
+    [SerializeField] private AnimationClip ShootDelay;
+    
+    private Dictionary<AnimationClip, AnimationClip> AnimationOverrides = null;
+    private FTimerHandle AttackEndHandle;
 
+    public float GetAnimationDuration(AnimationClip OriginalClip)
+    {
+        if (OriginalClip == null)
+            return 0f;
 
+        if (AnimationOverrides == null)
+        {
+            AnimationOverrides = new();
+
+            if (动画控制器.runtimeAnimatorController
+                is AnimatorOverrideController overrideController)
+            {
+                var overrides =
+                    new List<KeyValuePair<AnimationClip, AnimationClip>>();
+
+                overrideController.GetOverrides(overrides);
+
+                foreach (var pair in overrides)
+                {
+                    AnimationOverrides[pair.Key] = pair.Value;
+                }
+            }
+        }
+
+        if (AnimationOverrides.TryGetValue(OriginalClip, out var overrideClip)
+            && overrideClip != null)
+        {
+            return overrideClip.length;
+        }
+
+        return OriginalClip.length;
+    }
 
 
     void Awake()
@@ -30,8 +79,14 @@ public class AnimationController : MonoBehaviour
         MyStats.Death += Death;
 
         MyStats.AnimatorEvent += (TDGameTags.AnimatorFireEvent, ShootAnim);
-        MyStats.AnimatorEvent += (TDGameTags.AnimatorAttackEndEvent, AimDownAnim);
         MyStats.AnimatorEvent += (TDGameTags.AnimatorRevivedEvent, RevivedAnim);
+
+        TimeManager = new();
+    }
+    
+    void OnDestroy()
+    {
+        TimeManager?.ClearAll();
     }
 
     void Update()
@@ -43,9 +98,17 @@ public class AnimationController : MonoBehaviour
     void ShootAnim(AnimatorEventData AnimData)
     {
         动画控制器.SetTrigger("Shoot");
+        //Debug.Log(AnimData.AnimatorTime / GetAnimationDuration(ShootClip));
+        
+        float AttackDuration = GetAnimationDuration(Shooting) + GetAnimationDuration(ShootDelay);
+        动画控制器.SetFloat(AttackSpeed, 
+            AttackDuration / AnimData.AnimatorTime);
+
+        if (AttackEndHandle.IsValid()) AttackEndHandle.RemoveTimer();
+        AttackEndHandle = TimeManager.AddTimer(AttackDuration + 2f, false, false, AimDown);
     }
 
-    void AimDownAnim(AnimatorEventData AnimData)
+    void AimDown()
     {
         动画控制器.SetTrigger("AttackEnd");
     }

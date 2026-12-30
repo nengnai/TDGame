@@ -11,14 +11,13 @@ public partial class Controller : MonoBehaviour
     AbilitySystemComponent ASC;
     FollowerEntity 寻路系统;
     [HideInInspector]public Animator 动画控制器;
-    public AnimationClip AttackEnd;
     
     Vector3 移动目标地点;
     bool 手动移动指令;
     
     
-    public float 最大转向速度;
-    public float 最小转向速度;
+    public float 最大转向速度 = 800.0f;
+    public float 最小转向速度 = 300.0f;
     public Vector3? 面向位置;
     
     
