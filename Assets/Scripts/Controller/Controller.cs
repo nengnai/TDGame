@@ -12,21 +12,14 @@ public partial class Controller : MonoBehaviour
     FollowerEntity 寻路系统;
     [HideInInspector]public Animator 动画控制器;
     
-    Vector3 移动目标地点;
-    bool 手动移动指令;
-    
-    
-    public float 最大转向速度 = 800.0f;
-    public float 最小转向速度 = 300.0f;
-    public Vector3? 面向位置;
     
     
     public FAbilityHandle 普攻;
     GA_BaseAttack 普攻实例;
     
     
-    [HideInInspector] FTimerHandle 周期;
-    public float 检测周期时间 = 0.1f;
+    private FTimerHandle UpdateTimerHandle;
+    private const float 检测周期时间 = 0.1f;
     
     
     void Awake()
@@ -39,7 +32,7 @@ public partial class Controller : MonoBehaviour
         
         普攻 = ASC.AddAbility(MyStats.NormalAttack);
         普攻实例 = ASC.GetLiveAbility(普攻) as GA_BaseAttack;
-
+        
         MyStats.Death += Death;
     }
     
@@ -47,32 +40,28 @@ public partial class Controller : MonoBehaviour
     {
         停止攻击();
         停止移动();
-        周期 = TimerSubsystem.GetSubsystem().AddTimer(检测周期时间, true, false, 检测技能触发);
+        UpdateTimerHandle = TimerSubsystem.GetSubsystem().AddTimer(检测周期时间, true, false, LongTimeUpdate);
     }
     
     void Update()
     {
-
-
         if (ASC.Tags.HasTagExact(TDGameTags.IsDead))
         {
             return;
         }
-
-        if(MyTarget != null && 
-        !ASC.Tags.HasTagExact(TDGameTags.IsStun) &&
-        !ASC.Tags.HasTagExact(TDGameTags.IsUsingSkill) &&
-        !ASC.Tags.HasTagExact(TDGameTags.IsUsingPSkill))
-        {
-            朝向();
-        }
         
-        UpdateMoveState();
+        
+        UpdateMotionState();
+    }
+    
+    void LongTimeUpdate()
+    {
+        检测技能触发();
         UpdateAttackState();
     }
-
-
-
+    
+    
+    
     void 检测技能触发()
     {
         ASC.ActivateAbility(普攻);
@@ -85,42 +74,14 @@ public partial class Controller : MonoBehaviour
             ASC.RemoveAbility(PSkills);
         }
     }
-
-
-
-
-
+    
+    
+    
     void Death()
     {
         if(!ASC.Tags.HasTagExact(TDGameTags.IsDead)) ASC.Tags.AddTag(TDGameTags.IsDead);
         停止攻击();
         停止移动();
         MyTarget = null;
-    }
-    
-    void 朝向()
-    {
-        if(MyTarget != null)
-        {
-            Vector3 Facing = MyTarget.transform.position;
-            Facing.y = MyStats.transform.position.y;
-            LookAtTarget(Facing);
-        }
-    }
-
-    public void LookAtTarget(Vector3 Target)
-    {
-        Vector3 Direction = Target - transform.position;
-        Direction.y = 0f;
-
-        if(Direction.sqrMagnitude < 0.01f) return;
-
-        Quaternion TargetRotation = Quaternion.LookRotation(Direction);
-
-        float Angle = Quaternion.Angle(transform.parent.rotation, TargetRotation);
-
-        float 转向速度 = Mathf.Lerp(最小转向速度, 最大转向速度, Angle / 180f);
-
-        transform.parent.rotation = Quaternion.RotateTowards(transform.parent.rotation, TargetRotation, 转向速度 * Time.deltaTime);
     }
 }

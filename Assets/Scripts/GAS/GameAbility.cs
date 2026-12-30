@@ -51,7 +51,11 @@ public class GameAbility : ScriptableObject
     }
 
     public virtual void OnTick() {}
-
+    
+    /*
+     * 注意!!! Warning!!!
+     * 禁止直接调用 Activate 来激活技能,一定要去 GAS 上调用
+     */
     public virtual void Activate() {}
 
     

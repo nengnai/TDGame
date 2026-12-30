@@ -20,6 +20,11 @@ public class AnimationController : MonoBehaviour
      * Animator 字符串哈希缓存
      */
     private static readonly int AttackSpeed = Animator.StringToHash("AttackSpeed");
+    private static readonly int MoveSpeed = Animator.StringToHash("MoveSpeed");
+    private static readonly int HasTarget = Animator.StringToHash("HasTarget");
+    private static readonly int Shoot = Animator.StringToHash("Shoot");
+    private static readonly int AttackEnd = Animator.StringToHash("AttackEnd");
+    private static readonly int Dead = Animator.StringToHash("Dead");
 
 
     /*
@@ -91,13 +96,13 @@ public class AnimationController : MonoBehaviour
 
     void Update()
     {
-        动画控制器.SetFloat("MoveSpeed", 寻路系统.velocity.magnitude);
-        动画控制器.SetBool("HasTarget", 控制器.MyTarget != null);
+        动画控制器.SetFloat(MoveSpeed, 寻路系统.velocity.magnitude);
+        动画控制器.SetBool(HasTarget, 控制器.MyTarget);
     }
 
     void ShootAnim(AnimatorEventData AnimData)
     {
-        动画控制器.SetTrigger("Shoot");
+        动画控制器.SetTrigger(Shoot);
         //Debug.Log(AnimData.AnimatorTime / GetAnimationDuration(ShootClip));
         
         float AttackDuration = GetAnimationDuration(Shooting) + GetAnimationDuration(ShootDelay);
@@ -110,7 +115,7 @@ public class AnimationController : MonoBehaviour
 
     void AimDown()
     {
-        动画控制器.SetTrigger("AttackEnd");
+        动画控制器.SetTrigger(AttackEnd);
     }
 
 
@@ -118,7 +123,7 @@ public class AnimationController : MonoBehaviour
 
     void Death()
     {
-        动画控制器.SetTrigger("Dead");
+        动画控制器.SetTrigger(Dead);
     }
 
     void RevivedAnim(AnimatorEventData AnimData)

@@ -24,10 +24,8 @@ public class GA_Test_Passive : GameAbility, ISerializationCallbackReceiver
     {
         Policy = InstantiationPolicy.OnGranted;
     }
-
-    public void OnBeforeSerialize()
-    {
-    }
+    public void OnBeforeSerialize() { }
+    
 
 
     /* ---- 生命周期 ---- */
@@ -51,10 +49,28 @@ public class GA_Test_Passive : GameAbility, ISerializationCallbackReceiver
         base.OnRemoveAbility();
 
         // 反注册受击监听,否则实例被 Destroy 后监听还留在 Owner 的事件表上
-        if (Owner) Owner.AbilityEvent -= (TDGameTags.AbilityReceiveDamage, OnReceiveDamage);
+        if (Owner) Owner.AbilityEvent -= (TDGameTags.AbilityReceiveDamage, (AbilityEventData Data) =>
+        {
+            Owner.ActivateAbility(Handle);
+        });
 
         CooldownHandle = default;
         MyStats = null;
+    }
+
+    public override bool CanActivate()
+    {
+        if (!base.CanActivate()) return false;
+        if (!this || !MyStats) return false;
+        if (MyStats.IsDead) return false;
+        if (!IsCooldownReady()) return false;
+        return true;
+    }
+
+    public override void Activate()
+    {
+        base.Activate();
+        RestoreHealth();
     }
 
 

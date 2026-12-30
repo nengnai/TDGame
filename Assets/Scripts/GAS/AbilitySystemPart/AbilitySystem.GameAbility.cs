@@ -40,7 +40,9 @@ public partial class AbilitySystemComponent : MonoBehaviour
     private uint AbilityID;
     
     
-    /* 查询 */
+    /*
+     * 查询
+     */
     public bool GetAbilityHandleByTag(FGameTag Tag, out HashSet<FAbilityHandle> Handles)
     {
         return TagToSpec.TryGetValue(Tag, out Handles);
@@ -146,12 +148,16 @@ public partial class AbilitySystemComponent : MonoBehaviour
         Spec.Instance = null;
     }
 
-    
+
     public bool ActivateAbility(FAbilityHandle Handle)
     {
-        if (bIsAbilityActivating) { return false; }
-        
         if (!HandleToSpec.TryGetValue(Handle, out GameAbilitySpec Spec)) { return false; }
+
+        return ActivateAbility(Spec);
+    }
+    public bool ActivateAbility(GameAbilitySpec Spec)
+    {
+        if (bIsAbilityActivating) { return false; }
         
         if (Spec.IsActive) { return false; } // 已激活:一次字典命中,不靠标签判断
         
@@ -172,6 +178,7 @@ public partial class AbilitySystemComponent : MonoBehaviour
             if (CheckSpec.Instance.BlockingTags.MatchAnyContainer(Spec.Config.OwnTags)) { return false; }
         }
         
+        // 用于获取 GA实例
         GameAbility Live = Spec.Instance;
         if (Spec.Config.Policy == GameAbility.InstantiationPolicy.OnActivate)
         {
@@ -182,41 +189,31 @@ public partial class AbilitySystemComponent : MonoBehaviour
         }
         if (!Live) { return false; }
 
+        // 计算所有需要打断的 GA
+        EndBuffer.Clear();
+        foreach (FGameTag CheckTag in Live.CancelTags)
+        {
+            TagToSpec.TryGetValue(CheckTag, out var Specs);
+            if (Specs == null) continue;
+            foreach (FAbilityHandle CheckSpec in Specs)
+            {
+                EndBuffer.Add(HandleToSpec[CheckSpec]);
+            }
+        }
+
         bIsAbilityActivating = true;
         try
         {
-            Spec.IsActive = true;
-
-            // 打断: CancelTags 命中其它激活中技能的 OwnTags (不打断自己)
-            EndBuffer.Clear();
-            
-            /*foreach (GameAbilitySpec ForSpec in HandleToSpec.Values)
-            {
-                if (ForSpec == Spec) { continue; }
-                if (!ForSpec.IsActive || ForSpec.Instance == null) { continue; }
-                if (ForSpec.Instance.OwnTags.MatchAnyContainer(Live.CancelTags)) { EndBuffer.Add(ForSpec); }
-            }
-            */
-            // 新方法,根据索引快速查找取消技能
-            foreach (FGameTag CheckTag in Live.CancelTags)
-            {
-                TagToSpec.TryGetValue(CheckTag, out var Specs);
-                if (Specs == null) continue;
-                foreach (FAbilityHandle CheckSpec in Specs)
-                {
-                    EndBuffer.Add(HandleToSpec[CheckSpec]);
-                }
-            }
-            
             foreach (GameAbilitySpec EndSpec in EndBuffer)
             {
                 EndAbility(EndSpec.Handle);
             }
             EndBuffer.Clear();
-
+            
             Tags.AppendTags(Live.OwnTags); // 挂自己的标签
-
+            
             BindContext(Spec, Live);
+            Spec.IsActive = true;
             Live.Activate();
             UnbindContext(Spec, Live);
         }
@@ -273,6 +270,11 @@ public partial class AbilitySystemComponent : MonoBehaviour
         }
     }
 
+    
+    /*
+     * 工具函数
+     * 用于读取或检测一些数据的
+     */
 
     // 只有 CanActivate / Activate / EndAbility 调用前绑上下文(GA 内部直接读 Owner/Handle)
     private void BindContext(GameAbilitySpec Spec, GameAbility Target)

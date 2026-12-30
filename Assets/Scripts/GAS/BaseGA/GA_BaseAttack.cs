@@ -62,6 +62,8 @@ public class GA_BaseAttack : GameAbility, IWeaponAttackInterface
     
     public override void Activate()
     {
+        base.Activate();
+        
         控制器.MyTarget = SearchingTarget.ScanWithWeapon(this);
         if(控制器.MyTarget == null)
         {
