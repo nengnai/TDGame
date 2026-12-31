@@ -1,3 +1,4 @@
+using TDGameLibrary;
 using UnityEngine;
 
 
@@ -55,9 +56,9 @@ public class GA_Test_PSkill2 : GameAbility, IWeaponAttackInterface
         return true;
     }
 
-    public override void Activate()
+    public override void Activate(GeneralDataContainer ActiveData)
     {
-        base.Activate();
+        base.Activate(ActiveData);
         TryFireRocket();
     }
 

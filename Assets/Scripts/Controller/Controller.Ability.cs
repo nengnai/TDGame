@@ -1,6 +1,7 @@
-// 角色控制器的攻击部分
+// 角色控制器的技能部分
 
 using Pathfinding;
+using TDGameLibrary;
 using UnityEngine;
 
 public partial class Controller : MonoBehaviour
@@ -12,6 +13,18 @@ public partial class Controller : MonoBehaviour
             停止攻击();
         }
     }
+    void 检测技能触发()
+    {
+        MyTarget = SearchingTarget.ScanWithWeapon(普攻实例);
+        ASC.ActivateAbility(普攻);
+        if(MyStats.PSkills.Count == 0) return;
+
+        foreach(var PSkill in MyStats.PSkillsHandle)
+        {
+            ASC.ActivateAbility(PSkill);
+        }
+    }
+    
     
     void 停止攻击()
     {

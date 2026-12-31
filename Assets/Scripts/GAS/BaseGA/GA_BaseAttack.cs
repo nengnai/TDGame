@@ -27,8 +27,7 @@ public class GA_BaseAttack : GameAbility, IWeaponAttackInterface
     private int BurstCount = 0;
     
     private CharacterStats MyStats;
-    private Controller 控制器;
-    private SearchingTarget SearchingTarget;
+    private CharacterStats TargetStats;
 
 
     /* ---- 重写父项函数 ---- */
@@ -50,41 +49,35 @@ public class GA_BaseAttack : GameAbility, IWeaponAttackInterface
         BlockedByTags.AddTag(TDGameTags.IsUsingPSkill);
         
         MyStats = Owner.GetComponent<CharacterStats>();
-        SearchingTarget = Owner.GetComponent<SearchingTarget>();
-        控制器 = Owner.GetComponent<Controller>();
     }
 
-    public sealed override bool CanActivate()  
+    public override bool CanActivate()
     {
         if (!base.CanActivate()) return false;
         return CanShoot();
     }
-    
-    public override void Activate()
+
+    public override bool CheckTargetData(GeneralDataContainer ActiveData)
     {
-        base.Activate();
-        
-        控制器.MyTarget = SearchingTarget.ScanWithWeapon(this);
-        if(控制器.MyTarget == null)
+        if (!base.CheckTargetData(ActiveData)) return false;
+        if (ActiveData.Get<CharacterTargetData>(TDGameTags.AbilityTarget) == null) return false;
+        return true;
+    }
+
+    public override void Activate(GeneralDataContainer ActiveData)
+    {
+        base.Activate(ActiveData);
+
+        TargetStats = ActiveData.Get<CharacterTargetData>(TDGameTags.AbilityTarget).Stats;
+        if(TargetStats == null)
         {
             EndAbility();
             return;
         }
 
-
         // 定时器有效则证明还在转 CD
         if (ShootDelayHandle.IsValid()) return;
         if (BurstDelayHandle.IsValid()) return;
-
-        if(ShootDelayHandle.IsValid() || BurstDelayHandle.IsValid())
-        {
-            控制器.动画控制器.SetBool("AttackStartCD", true);
-            return;
-        }
-        else
-        {
-            控制器.动画控制器.SetBool("AttackStartCD", false);
-        }
         
         // 定时器无效则说明可以开火
         TryShoot();
@@ -158,11 +151,5 @@ public class GA_BaseAttack : GameAbility, IWeaponAttackInterface
         MyStats.AnimatorEvent?.TriggerAction(TDGameTags.AnimatorFireEvent, AnimatorData);
         
         Target.DecreaseHealth(MyStats.BaseDamage.GetCurrentDamage(Target.ArmorKind), false);
-    }
-
-
-    void AimDown()
-    {
-        控制器.动画控制器.SetTrigger("AttackEnd");
     }
 }

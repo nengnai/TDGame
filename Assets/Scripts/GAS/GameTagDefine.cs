@@ -66,4 +66,7 @@ public static class TDGameTags
     public static readonly FGameTag IsPlayer = new("Game.Relation.IsPlayer");
     public static readonly FGameTag IsAlly = new("Game.Relation.IsAlly");
     
+    
+    /* ---- 关系所属 ---- */
+    public static readonly FGameTag AbilityTarget = new("Data.Ability.Target");
 }
