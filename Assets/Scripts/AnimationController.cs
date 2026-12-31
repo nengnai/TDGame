@@ -131,4 +131,17 @@ public class AnimationController : MonoBehaviour
         动画控制器.CrossFade("Idle", 0.1f, 0);
     }
 
+
+    //=====================================================
+
+    [SerializeField] private GameObject 开火特效;
+    [SerializeField] private Transform 开火特效位置;
+
+
+
+
+    public void 生成枪口火焰()
+    {
+        Instantiate(开火特效, 开火特效位置.position, 开火特效位置.rotation);
+    }
 }

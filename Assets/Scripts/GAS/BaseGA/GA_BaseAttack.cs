@@ -159,10 +159,4 @@ public class GA_BaseAttack : GameAbility, IWeaponAttackInterface
         
         Target.DecreaseHealth(MyStats.BaseDamage.GetCurrentDamage(Target.ArmorKind), false);
     }
-
-
-    void AimDown()
-    {
-        控制器.动画控制器.SetTrigger("AttackEnd");
-    }
 }

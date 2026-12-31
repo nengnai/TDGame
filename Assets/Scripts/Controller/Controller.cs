@@ -7,7 +7,6 @@ public partial class Controller : MonoBehaviour
 {
     CharacterStats MyStats;
     [HideInInspector] public CharacterStats MyTarget;
-    SearchingTarget 寻敌系统;
     AbilitySystemComponent ASC;
     FollowerEntity 寻路系统;
     [HideInInspector]public Animator 动画控制器;
@@ -16,6 +15,9 @@ public partial class Controller : MonoBehaviour
     
     public FAbilityHandle 普攻;
     GA_BaseAttack 普攻实例;
+    //忘了这个干啥用的
+
+    public FAbilityHandle 被动技能;
     
     
     private FTimerHandle UpdateTimerHandle;
@@ -25,13 +27,13 @@ public partial class Controller : MonoBehaviour
     void Awake()
     {
         MyStats = GetComponent<CharacterStats>();
-        寻敌系统 = GetComponent<SearchingTarget>();
         ASC = GetComponent<AbilitySystemComponent>();
         寻路系统 = GetComponentInParent<FollowerEntity>();
         动画控制器 = GetComponent<Animator>();
         
         普攻 = ASC.AddAbility(MyStats.NormalAttack);
         普攻实例 = ASC.GetLiveAbility(普攻) as GA_BaseAttack;
+        foreach(GameAbility PSkills in MyStats.PSkills) ASC.AddAbility(PSkills);
         
         MyStats.Death += Death;
     }
@@ -66,13 +68,7 @@ public partial class Controller : MonoBehaviour
     {
         ASC.ActivateAbility(普攻);
         if(MyStats.PSkills.Count == 0) return;
-
-        foreach(GameAbility PSkill in MyStats.PSkills)
-        {
-            FAbilityHandle PSkills = ASC.AddAbility(PSkill); 
-            ASC.ActivateAbility(PSkills);
-            ASC.RemoveAbility(PSkills);
-        }
+        ASC.ActivateAbility(被动技能);
     }
     
     
@@ -84,4 +80,5 @@ public partial class Controller : MonoBehaviour
         停止移动();
         MyTarget = null;
     }
+    //这东西能不能可以重写 这样有亡语技能的单位死后先看看有没有亡语类技能 执行完亡语后再call death
 }
