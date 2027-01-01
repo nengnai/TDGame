@@ -16,7 +16,6 @@ public partial class Controller : MonoBehaviour
     
     
     public FAbilityHandle 普攻;
-    GA_BaseAttack 普攻实例;
     //忘了这个干啥用的
 
     public FAbilityHandle 被动技能;
@@ -41,7 +40,6 @@ public partial class Controller : MonoBehaviour
     void Start()
     {
         普攻 = ASC.AddAbility(MyStats.NormalAttack);
-        普攻实例 = ASC.GetLiveAbility(普攻) as GA_BaseAttack;
         
         停止攻击();
         停止移动();

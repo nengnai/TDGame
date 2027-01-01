@@ -67,7 +67,9 @@ public class GA_BaseAttack : GameAbility, IWeaponAttackInterface, IAutoTriggerIn
     public override bool CheckTargetData(GeneralDataContainer ActiveData)
     {
         if (!base.CheckTargetData(ActiveData)) return false;
-        if (ActiveData.Get<CharacterTargetData>(TDGameTags.AbilityTarget) == null) return false;
+        var Target = ActiveData.Get<CharacterTargetData>(TDGameTags.AbilityTarget);
+        if (Target == null) return false;
+        if (Vector3.Distance(Owner.transform.position, Target.Stats.transform.position) > GetShootRange()) return false;
         return true;
     }
 
@@ -120,6 +122,8 @@ public class GA_BaseAttack : GameAbility, IWeaponAttackInterface, IAutoTriggerIn
         if (!IsActive) goto EndAbility;
         
         if(!TargetStats) goto EndAbility;
+        
+        if (Vector3.Distance(Owner.transform.position, TargetStats.transform.position) > GetShootRange()) goto EndAbility;
 
         if (!CanShoot())
         {

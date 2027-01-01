@@ -70,8 +70,6 @@ public partial class Controller : MonoBehaviour
             {
                 if (ASC.Tags.HasTagExact(TDGameTags.IsMove)) 停止移动();
                 面向位置 = MyTarget.transform.position;
-                //@todo:将攻击移出 Move 文件
-                开始攻击();
             }
         }
     }
