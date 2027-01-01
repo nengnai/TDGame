@@ -1,10 +1,11 @@
 // 用于演示被动技能
 // 作用：当每次被命中的时候恢复一些生命值
 
+using TDGameLibrary;
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "测试被动技能", menuName = "Scriptable GAS/测试被动技能")]
-public class GA_Test_Passive : GameAbility, ISerializationCallbackReceiver
+public class GA_Test_Passive : GameAbility//, ISerializationCallbackReceiver
 {
     public float HealAmount = 10.0f;
 
@@ -13,18 +14,12 @@ public class GA_Test_Passive : GameAbility, ISerializationCallbackReceiver
     /* ---- 运行时上下文 ---- */
     private CharacterStats MyStats;
     private FTimerHandle CooldownHandle; // 冷却结束标记
+    
 
-
-    private void OnValidate()
+    private void OnEnable()
     {
         Policy = InstantiationPolicy.OnGranted;
     }
-
-    public void OnAfterDeserialize()
-    {
-        Policy = InstantiationPolicy.OnGranted;
-    }
-    public void OnBeforeSerialize() { }
     
 
 
@@ -49,10 +44,7 @@ public class GA_Test_Passive : GameAbility, ISerializationCallbackReceiver
         base.OnRemoveAbility();
 
         // 反注册受击监听,否则实例被 Destroy 后监听还留在 Owner 的事件表上
-        if (Owner) Owner.AbilityEvent -= (TDGameTags.AbilityReceiveDamage, (AbilityEventData Data) =>
-        {
-            Owner.ActivateAbility(Handle);
-        });
+        if (Owner) Owner.AbilityEvent -= (TDGameTags.AbilityReceiveDamage, OnReceiveDamage);
 
         CooldownHandle = default;
         MyStats = null;
@@ -67,20 +59,16 @@ public class GA_Test_Passive : GameAbility, ISerializationCallbackReceiver
         return true;
     }
 
-    public override void Activate()
+    public override void Activate(GeneralDataContainer ActiveData)
     {
-        base.Activate();
+        base.Activate(ActiveData);
         RestoreHealth();
     }
 
 
     private void OnReceiveDamage(AbilityEventData Data)
     {
-        if (!this || !MyStats) return;
-        if (MyStats.IsDead) return;
-        if (!IsCooldownReady()) return;
-
-        RestoreHealth();
+        Owner.ActivateAbility(Handle);
     }
 
 

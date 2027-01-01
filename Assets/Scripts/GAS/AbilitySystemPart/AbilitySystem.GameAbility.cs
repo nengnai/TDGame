@@ -1,8 +1,12 @@
+// ASC 的 GA 实现部分
+
 using UnityEngine;
 using System.Collections.Generic;
 using System;
+using TDGameLibrary;
 
-public struct FAbilityHandle // : IEquatable<FAbilityHandle> 也许以后需要比较?
+// 技能句柄
+public struct FAbilityHandle : IEquatable<FAbilityHandle>
 {
     private readonly uint HandleID;
     
@@ -20,18 +24,38 @@ public struct FAbilityHandle // : IEquatable<FAbilityHandle> 也许以后需要�
     
     public bool IsValid => HandleID != 0;
         
-    public override int GetHashCode() => (int)HandleID;
-    
+    public override int GetHashCode()
+    {
+        return (int)HandleID;
+    }
+
     public override string ToString() => IsValid ? HandleID.ToString() : "Invalid";
     
     public static readonly FAbilityHandle Invalid = default;
+
+    public bool Equals(FAbilityHandle other)
+    {
+        return HandleID == other.HandleID;
+    }
+    public override bool Equals(object obj)
+    {
+        return obj is FAbilityHandle other && Equals(other);
+    }
+    public static bool operator ==(FAbilityHandle a, FAbilityHandle b)
+    {
+        return a.Equals(b);
+    }
+    public static bool operator !=(FAbilityHandle a, FAbilityHandle b)
+    {
+        return !(a == b);
+    }
 }
 
 
 public partial class AbilitySystemComponent : MonoBehaviour
 {
     private readonly Dictionary<FAbilityHandle, GameAbilitySpec> HandleToSpec = new();
-    private readonly Dictionary<FGameTag, HashSet<FAbilityHandle>> TagToSpec = new();
+    private readonly Dictionary<FGameTag, HashSet<FAbilityHandle>> TagToHandle = new();
     
     private readonly HashSet<GameAbilitySpec> EndBuffer = new();
     
@@ -43,25 +67,17 @@ public partial class AbilitySystemComponent : MonoBehaviour
     /*
      * 查询
      */
-    public bool GetAbilityHandleByTag(FGameTag Tag, out HashSet<FAbilityHandle> Handles)
-    {
-        return TagToSpec.TryGetValue(Tag, out Handles);
-    }
+    public bool GetAbilityHandleByTag(FGameTag Tag, out HashSet<FAbilityHandle> Handles) 
+        => TagToHandle.TryGetValue(Tag, out Handles);
     
-    public bool GetAbilitySpec(FAbilityHandle Handle, out GameAbilitySpec Spec)
-    {
-        return HandleToSpec.TryGetValue(Handle, out Spec);
-    }
+    public bool GetAbilitySpec(FAbilityHandle Handle, out GameAbilitySpec Spec) 
+        => HandleToSpec.TryGetValue(Handle, out Spec);
     
-    public bool IsAbilityActive(FAbilityHandle Handle)
-    {
-        return HandleToSpec.TryGetValue(Handle, out GameAbilitySpec Spec) && Spec.IsActive;
-    }
+    public bool IsAbilityActive(FAbilityHandle Handle) 
+        => HandleToSpec.TryGetValue(Handle, out GameAbilitySpec Spec) && Spec.IsActive;
     
-    public GameAbility GetLiveAbility(FAbilityHandle Handle)
-    {
-        return HandleToSpec.TryGetValue(Handle, out GameAbilitySpec Spec) ? Spec.Instance : null;
-    }
+    public GameAbility GetLiveAbility(FAbilityHandle Handle) 
+        => HandleToSpec.TryGetValue(Handle, out GameAbilitySpec Spec) ? Spec.Instance : null;
     
     public void GetActiveSpecs(List<GameAbilitySpec> Out)
     {
@@ -85,26 +101,22 @@ public partial class AbilitySystemComponent : MonoBehaviour
         
         // 添加句柄到实例的数据
         HandleToSpec.Add(Handle, Spec);
-        // 添加Tag到实例的数据
+        // 添加技能 Tag 的映射
         foreach (FGameTag OwnTag in Config.OwnTags)
         {
-            TagToSpec.TryGetValue(OwnTag, out var Specs);
-            Specs ??= new();
+            if (!TagToHandle.TryGetValue(OwnTag, out var Specs))
+            {
+                Specs = new();
+                TagToHandle[OwnTag] = Specs;
+            }
             Specs.Add(Handle);
         }
-
+        
         switch (Config.Policy)
         {
             case GameAbility.InstantiationPolicy.Static:
             {
                 Spec.Instance = Config; // 资产本身就是实例:授予时不写任何字段
-                break;
-            }
-            case GameAbility.InstantiationPolicy.OnGranted:
-            {
-                Spec.Instance = Instantiate(Config);
-                BindContext(Spec, Spec.Instance);
-                Spec.Instance.OnGranted();
                 break;
             }
             case GameAbility.InstantiationPolicy.OnActivate:
@@ -114,7 +126,10 @@ public partial class AbilitySystemComponent : MonoBehaviour
             }
             default:
             {
-                throw new ArgumentOutOfRangeException();
+                // 默认为 OnGranted
+                Spec.Instance = Instantiate(Config);
+                ExecuteWithContext(Spec, Spec.Instance.OnGranted);
+                break;
             }
         }
 
@@ -131,9 +146,9 @@ public partial class AbilitySystemComponent : MonoBehaviour
         HandleToSpec.Remove(Handle);
         foreach (FGameTag OwnTag in Spec.Config.OwnTags)
         {
-            if (!TagToSpec.TryGetValue(OwnTag, out var Specs)) continue;
+            if (!TagToHandle.TryGetValue(OwnTag, out var Specs)) continue;
             Specs.Remove(Handle);
-            if (Specs.Count <= 0) TagToSpec.Remove(OwnTag);
+            if (Specs.Count <= 0) TagToHandle.Remove(OwnTag);
         }
         
         // 调用移除函数
@@ -149,23 +164,23 @@ public partial class AbilitySystemComponent : MonoBehaviour
     }
 
 
-    public bool ActivateAbility(FAbilityHandle Handle)
+    // 用于激活技能
+    public bool ActivateAbility(FAbilityHandle Handle, in GeneralDataContainer ActiveData = null)
     {
         if (!HandleToSpec.TryGetValue(Handle, out GameAbilitySpec Spec)) { return false; }
-
-        return ActivateAbility(Spec);
+        return ActivateAbility(Spec, ActiveData);
     }
-    public bool ActivateAbility(GameAbilitySpec Spec)
+    public bool ActivateAbility(GameAbilitySpec Spec, in GeneralDataContainer ActiveData = null)
     {
         if (bIsAbilityActivating) { return false; }
         
-        if (Spec.IsActive) { return false; } // 已激活:一次字典命中,不靠标签判断
+        if (Spec.IsActive) { return false; }
         
         // 判断是否可以激活
         {
             GameAbility TempInstance = Spec.Instance ?? Spec.Config;
             BindContext(Spec, TempInstance);
-            bool bCanActivate = TempInstance.CanActivate();
+            bool bCanActivate = TempInstance.CanActivate() && TempInstance.CheckTargetData(ActiveData);
             UnbindContext(Spec, TempInstance);
             if (!bCanActivate) { return false; }
         }
@@ -183,9 +198,8 @@ public partial class AbilitySystemComponent : MonoBehaviour
         if (Spec.Config.Policy == GameAbility.InstantiationPolicy.OnActivate)
         {
             Live = Instantiate(Spec.Config);
-            BindContext(Spec, Live);
             Spec.Instance = Live;
-            Live.OnGranted();
+            ExecuteWithContext(Spec, Live.OnGranted);
         }
         if (!Live) { return false; }
 
@@ -193,7 +207,7 @@ public partial class AbilitySystemComponent : MonoBehaviour
         EndBuffer.Clear();
         foreach (FGameTag CheckTag in Live.CancelTags)
         {
-            TagToSpec.TryGetValue(CheckTag, out var Specs);
+            TagToHandle.TryGetValue(CheckTag, out var Specs);
             if (Specs == null) continue;
             foreach (FAbilityHandle CheckSpec in Specs)
             {
@@ -210,12 +224,10 @@ public partial class AbilitySystemComponent : MonoBehaviour
             }
             EndBuffer.Clear();
             
-            Tags.AppendTags(Live.OwnTags); // 挂自己的标签
+            Tags.AppendTags(Live.AddTags); // 挂自己的标签
             
-            BindContext(Spec, Live);
             Spec.IsActive = true;
-            Live.Activate();
-            UnbindContext(Spec, Live);
+            ExecuteWithContext(Spec, Live.Activate, ActiveData);
         }
         finally
         {
@@ -225,15 +237,32 @@ public partial class AbilitySystemComponent : MonoBehaviour
         return true;
     }
 
+    
+    
+    // 用于更新技能数据
+    public bool UpdateAbilityData(FAbilityHandle Handle, in GeneralDataContainer ActiveData)
+    {
+        if (!HandleToSpec.TryGetValue(Handle, out GameAbilitySpec Spec)) { return false; }
+        return UpdateAbilityData(Spec, ActiveData);
+    }
+    public bool UpdateAbilityData(GameAbilitySpec Spec, in GeneralDataContainer ActiveData)
+    {
+        if (bIsAbilityActivating) { return false; }
+        if (Spec.IsActive) { return false; }
+        GameAbility TempInstance = Spec.Instance ?? Spec.Config;
+        if (!TempInstance) { return false; }
+        ExecuteWithContext(Spec, TempInstance.UpdateAbilityData, ActiveData);
+        return true;
+    }
 
+    
+    // 结束技能
     public bool EndAbility(FAbilityHandle Handle)
     {
         if (!HandleToSpec.TryGetValue(Handle, out GameAbilitySpec Spec)) { return false; }
         if (!Spec.IsActive || !Spec.Instance) { return false; }
         
-        BindContext(Spec, Spec.Instance);
-        Spec.Instance.EndAbility();
-        UnbindContext(Spec, Spec.Instance);
+        ExecuteWithContext(Spec, Spec.Instance.EndAbility);
 
         return true;
     }
@@ -244,9 +273,7 @@ public partial class AbilitySystemComponent : MonoBehaviour
         if (!HandleToSpec.TryGetValue(Handle, out GameAbilitySpec Spec)) { return; }
         if (!Spec.IsActive || !Spec.Instance) { return; }
 
-        BindContext(Spec, Spec.Instance);
-        Spec.Instance.Cancel();
-        UnbindContext(Spec, Spec.Instance);
+        ExecuteWithContext(Spec, Spec.Instance.Cancel);
 
         if (Spec.IsActive) { EndAbility(Handle); }
     }
@@ -260,7 +287,7 @@ public partial class AbilitySystemComponent : MonoBehaviour
 
         if (!Spec.IsActive) { return; }
 
-        Tags.RemoveTags(Live.OwnTags);
+        Tags.RemoveTags(Live.AddTags);
         Spec.IsActive = false;
 
         if (Spec.Config.Policy == GameAbility.InstantiationPolicy.OnActivate)
@@ -275,7 +302,19 @@ public partial class AbilitySystemComponent : MonoBehaviour
      * 工具函数
      * 用于读取或检测一些数据的
      */
-
+    private void ExecuteWithContext(GameAbilitySpec spec, Action action)
+    {
+        BindContext(spec, spec.Instance);
+        try { action(); }
+        finally { UnbindContext(spec, spec.Instance); }
+    }
+    public void ExecuteWithContext<T>(GameAbilitySpec spec, Action<T> action, T arg)
+    {
+        BindContext(spec, spec.Instance);
+        try { action(arg); }
+        finally { UnbindContext(spec, spec.Instance); }
+    }
+    
     // 只有 CanActivate / Activate / EndAbility 调用前绑上下文(GA 内部直接读 Owner/Handle)
     private void BindContext(GameAbilitySpec Spec, GameAbility Target)
     {

@@ -106,6 +106,7 @@ public class CharacterStats : MonoBehaviour, ICharacterDebugString
     public GA_BaseAttack NormalAttack;
     public List<GameAbility> Skills = new();
     public List<GameAbility> PSkills = new();
+    public List<FAbilityHandle> PSkillsHandle = new();
     
     // 初始信息
     public LocalizedString Name;
@@ -306,4 +307,14 @@ public class CharacterStats : MonoBehaviour, ICharacterDebugString
     {
         Builder.Append("\n").Append("HP     ").Append((CurrentHealth)).Append(" / ").Append((MaxHealth));
     }
+}
+
+
+public class CharacterTargetData : GeneralData
+{
+    public CharacterTargetData(CharacterStats InStats)
+    {
+        Stats = InStats;
+    }
+    public CharacterStats Stats;
 }

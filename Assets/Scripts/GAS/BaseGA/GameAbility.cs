@@ -1,9 +1,11 @@
+// 技能
+
 using System;
+using TDGameLibrary;
 using UnityEngine;
 
 
-
-public class GameAbility : ScriptableObject
+public partial class GameAbility : ScriptableObject
 {
     public enum InstantiationPolicy
     {
@@ -15,11 +17,12 @@ public class GameAbility : ScriptableObject
     public InstantiationPolicy Policy;
     
 
+    public GameTagContainer OwnTags = new(); // 技能本身带的 Tags
     public GameTagContainer RequiredTags = new(); // 激活技能需要的 tags
     public GameTagContainer BlockedByTags = new(); // 有这些 tags 技能无法激活
     public GameTagContainer BlockingTags = new(); // 技能激活时拒绝让有这些 tags 的技能激活
     public GameTagContainer CancelTags = new(); // 激活时要打断目标身上有这些 tags 的技能（眩晕）
-    public GameTagContainer OwnTags = new(); // 激活时给目标身上挂的 Tags
+    public GameTagContainer AddTags = new(); // 激活时给目标身上挂的 Tags
 
     /* 运行时上下文 */
     [NonSerialized] public AbilitySystemComponent Owner;
@@ -49,6 +52,10 @@ public class GameAbility : ScriptableObject
         
         return true;
     }
+    public virtual bool CheckTargetData(GeneralDataContainer ActiveData)
+    {
+        return true;
+    }
 
     public virtual void OnTick() {}
     
@@ -56,8 +63,9 @@ public class GameAbility : ScriptableObject
      * 注意!!! Warning!!!
      * 禁止直接调用 Activate 来激活技能,一定要去 GAS 上调用
      */
-    public virtual void Activate() {}
+    public virtual void Activate(GeneralDataContainer ActiveData) {}
 
+    public virtual void UpdateAbilityData(GeneralDataContainer ActiveData) { }
     
     public virtual void Cancel()
     {
@@ -78,28 +86,5 @@ public class GameAbility : ScriptableObject
     public virtual void OnRemoveAbility()
     {
         LongTimeManager?.ClearAll();
-    }
-}
-
-
-public class GameAbilitySpec
-{
-    public readonly GameAbility Config; // 配置资产
-    public readonly FAbilityHandle Handle; // 句柄
-
-    public GameAbility Instance; // 运行实例
-
-    public bool IsActive; // 激活状态的唯一真源(GA 不另存一份)
-
-    public GameAbilitySpec(GameAbility InConfig, FAbilityHandle InHandle)
-    {
-        Config = InConfig;
-        Handle = InHandle;
-    }
-
-    public GameAbility GetRunningAbility()
-    {
-        if (!Instance) return Config;
-        return Instance;
     }
 }

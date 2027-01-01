@@ -12,7 +12,7 @@ public interface IWeaponAttackInterface
 }
 
 [CreateAssetMenu(fileName = "普通射击", menuName = "Scriptable GAS/NewScriptableObjectScript")]
-public class GA_BaseAttack : GameAbility, IWeaponAttackInterface
+public class GA_BaseAttack : GameAbility, IWeaponAttackInterface, IAutoTriggerInterface
 {
     // 攻击间隔
     public float ShootDelay = 0.1f;
@@ -27,14 +27,13 @@ public class GA_BaseAttack : GameAbility, IWeaponAttackInterface
     private int BurstCount = 0;
     
     private CharacterStats MyStats;
-    private Controller 控制器;
-    private SearchingTarget SearchingTarget;
+    private CharacterStats TargetStats;
 
-
-    /* ---- 重写父项函数 ---- */
-    public override void OnGranted()
+    private void OnEnable()
     {
-        base.OnGranted();
+        // 添加技能标签
+        OwnTags.AddTag(TDGameTags.AbilityAttack);
+        OwnTags.AddTag(TDGameTags.AbilityAutoTrigger);
         
         // 禁止移动时开火
         CancelTags.AddTag(TDGameTags.IsMove);
@@ -48,49 +47,56 @@ public class GA_BaseAttack : GameAbility, IWeaponAttackInterface
         BlockedByTags.AddTag(TDGameTags.IsDead);
         BlockedByTags.AddTag(TDGameTags.IsUsingSkill);
         BlockedByTags.AddTag(TDGameTags.IsUsingPSkill);
+    }
+        
+        
+    /* ---- 重写父项函数 ---- */
+    public override void OnGranted()
+    {
+        base.OnGranted();
         
         MyStats = Owner.GetComponent<CharacterStats>();
-        SearchingTarget = Owner.GetComponent<SearchingTarget>();
-        控制器 = Owner.GetComponent<Controller>();
     }
 
-    public sealed override bool CanActivate()  
+    public override bool CanActivate()
     {
         if (!base.CanActivate()) return false;
         return CanShoot();
     }
-    
-    public override void Activate()
+
+    public override bool CheckTargetData(GeneralDataContainer ActiveData)
     {
-        base.Activate();
-        
-        控制器.MyTarget = SearchingTarget.ScanWithWeapon(this);
-        if(控制器.MyTarget == null)
+        if (!base.CheckTargetData(ActiveData)) return false;
+        if (ActiveData.Get<CharacterTargetData>(TDGameTags.AbilityTarget) == null) return false;
+        return true;
+    }
+
+    public override void Activate(GeneralDataContainer ActiveData)
+    {
+        base.Activate(ActiveData);
+
+        UpdateAbilityData(ActiveData);
+        if(TargetStats == null)
         {
             EndAbility();
             return;
         }
 
-
         // 定时器有效则证明还在转 CD
         if (ShootDelayHandle.IsValid()) return;
         if (BurstDelayHandle.IsValid()) return;
-
-        if(ShootDelayHandle.IsValid() || BurstDelayHandle.IsValid())
-        {
-            控制器.动画控制器.SetBool("AttackStartCD", true);
-            return;
-        }
-        else
-        {
-            控制器.动画控制器.SetBool("AttackStartCD", false);
-        }
         
         // 定时器无效则说明可以开火
         TryShoot();
     }
-    
-    
+
+    public override void UpdateAbilityData(GeneralDataContainer ActiveData)
+    {
+        base.UpdateAbilityData(ActiveData);
+        TargetStats = ActiveData.Get<CharacterTargetData>(TDGameTags.AbilityTarget).Stats;
+    }
+
+
     /* ---- 实现接口 ---- */
     // 获取射击距离
     public float GetShootRange() => MyStats.GetModifiedValue(TDGameTags.ShootRange);
@@ -113,9 +119,7 @@ public class GA_BaseAttack : GameAbility, IWeaponAttackInterface
     {
         if (!IsActive) goto EndAbility;
         
-        CharacterStats Target = SearchingTarget.ScanWithWeapon(this);
-        
-        if(!Target) goto EndAbility;
+        if(!TargetStats) goto EndAbility;
 
         if (!CanShoot())
         {
@@ -126,7 +130,7 @@ public class GA_BaseAttack : GameAbility, IWeaponAttackInterface
         
         BurstCount++;
 
-        Shoot(Target, BurstCount < MaxBurstCount);
+        Shoot(TargetStats, BurstCount < MaxBurstCount);
 
         if (BurstCount >= MaxBurstCount)
         {
@@ -158,5 +162,26 @@ public class GA_BaseAttack : GameAbility, IWeaponAttackInterface
         MyStats.AnimatorEvent?.TriggerAction(TDGameTags.AnimatorFireEvent, AnimatorData);
         
         Target.DecreaseHealth(MyStats.BaseDamage.GetCurrentDamage(Target.ArmorKind), false);
+    }
+
+    public void TryToAutoTrigger(Controller TC)
+    {
+        if (!TC.ASC.GetAbilitySpec(Handle, out var Spec)) return;
+        var GA = Spec.Instance as GA_BaseAttack;
+        if (!GA) return;
+            
+        // 计算索敌
+        var Target = TC.SearchingTarget.ScanWithWeapon(this);
+            
+        // 如果是普攻就给他同步过去,兼容旧代码
+        if (TC.普攻 == Handle) { TC.MyTarget = Target; }
+
+        // 构造数据
+        GeneralDataContainer Data = new();
+        Data.Add(TDGameTags.AbilityTarget, new CharacterTargetData(Target));
+
+        // 调用或者更新数据
+        if (Spec.IsActive) { TC.ASC.UpdateAbilityData(Handle, Data); }
+        else { TC.ASC.ActivateAbility(Handle, Data); }
     }
 }

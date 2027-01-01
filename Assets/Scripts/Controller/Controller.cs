@@ -1,15 +1,17 @@
 // 角色控制器主要实现
 
 using Pathfinding;
+using Unity.VisualScripting;
 using UnityEngine;
 
 public partial class Controller : MonoBehaviour
 {
-    CharacterStats MyStats;
-    [HideInInspector] public CharacterStats MyTarget;
-    AbilitySystemComponent ASC;
-    FollowerEntity 寻路系统;
-    [HideInInspector]public Animator 动画控制器;
+    [DoNotSerialize] public CharacterStats MyStats;
+    [DoNotSerialize] public CharacterStats MyTarget;
+    [DoNotSerialize] public AbilitySystemComponent ASC;
+    [DoNotSerialize] public FollowerEntity 寻路系统;
+    [DoNotSerialize] public SearchingTarget SearchingTarget;
+    [DoNotSerialize] public Animator 动画控制器;
     
     
     
@@ -27,22 +29,28 @@ public partial class Controller : MonoBehaviour
     void Awake()
     {
         MyStats = GetComponent<CharacterStats>();
+        SearchingTarget = GetComponent<SearchingTarget>();
         ASC = GetComponent<AbilitySystemComponent>();
         寻路系统 = GetComponentInParent<FollowerEntity>();
         动画控制器 = GetComponent<Animator>();
         
-        普攻 = ASC.AddAbility(MyStats.NormalAttack);
-        普攻实例 = ASC.GetLiveAbility(普攻) as GA_BaseAttack;
-        foreach(GameAbility PSkills in MyStats.PSkills) ASC.AddAbility(PSkills);
         
         MyStats.Death += Death;
     }
     
     void Start()
     {
+        普攻 = ASC.AddAbility(MyStats.NormalAttack);
+        普攻实例 = ASC.GetLiveAbility(普攻) as GA_BaseAttack;
+        
         停止攻击();
         停止移动();
         UpdateTimerHandle = TimerSubsystem.GetSubsystem().AddTimer(检测周期时间, true, false, LongTimeUpdate);
+
+        foreach (GameAbility PSkill in MyStats.PSkills)
+        {
+            MyStats.PSkillsHandle.Add(ASC.AddAbility(PSkill));
+        }
     }
     
     void Update()
@@ -52,23 +60,13 @@ public partial class Controller : MonoBehaviour
             return;
         }
         
-        
         UpdateMotionState();
     }
     
     void LongTimeUpdate()
     {
-        检测技能触发();
+        AutoTriggerAbility();
         UpdateAttackState();
-    }
-    
-    
-    
-    void 检测技能触发()
-    {
-        ASC.ActivateAbility(普攻);
-        if(MyStats.PSkills.Count == 0) return;
-        ASC.ActivateAbility(被动技能);
     }
     
     
