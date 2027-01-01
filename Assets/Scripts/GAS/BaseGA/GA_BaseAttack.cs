@@ -166,10 +166,6 @@ public class GA_BaseAttack : GameAbility, IWeaponAttackInterface, IAutoTriggerIn
 
     public void TryToAutoTrigger(Controller TC)
     {
-        if (!TC.ASC.GetAbilitySpec(Handle, out var Spec)) return;
-        var GA = Spec.Instance as GA_BaseAttack;
-        if (!GA) return;
-            
         // 计算索敌
         var Target = TC.SearchingTarget.ScanWithWeapon(this);
             
@@ -181,7 +177,7 @@ public class GA_BaseAttack : GameAbility, IWeaponAttackInterface, IAutoTriggerIn
         Data.Add(TDGameTags.AbilityTarget, new CharacterTargetData(Target));
 
         // 调用或者更新数据
-        if (Spec.IsActive) { TC.ASC.UpdateAbilityData(Handle, Data); }
+        if (IsActive) { TC.ASC.UpdateAbilityData(Handle, Data); }
         else { TC.ASC.ActivateAbility(Handle, Data); }
     }
 }
