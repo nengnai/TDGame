@@ -6,6 +6,7 @@ using UnityEngine;
 
 public interface IAutoTriggerInterface
 {
+    // 注意，不要动 GA 里原始数据
     void TryToAutoTrigger(Controller TC);
 }
 
