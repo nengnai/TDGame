@@ -5,7 +5,7 @@ using TDGameLibrary;
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "测试被动技能", menuName = "Scriptable GAS/测试被动技能")]
-public class GA_Test_Passive : GameAbility, ISerializationCallbackReceiver
+public class GA_Test_Passive : GameAbility//, ISerializationCallbackReceiver
 {
     public float HealAmount = 10.0f;
 
@@ -14,18 +14,12 @@ public class GA_Test_Passive : GameAbility, ISerializationCallbackReceiver
     /* ---- 运行时上下文 ---- */
     private CharacterStats MyStats;
     private FTimerHandle CooldownHandle; // 冷却结束标记
+    
 
-
-    private void OnValidate()
+    private void OnEnable()
     {
         Policy = InstantiationPolicy.OnGranted;
     }
-
-    public void OnAfterDeserialize()
-    {
-        Policy = InstantiationPolicy.OnGranted;
-    }
-    public void OnBeforeSerialize() { }
     
 
 

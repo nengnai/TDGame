@@ -42,6 +42,10 @@ public static class TDGameTags
     /* ---- 技能事件 ---- */
     public static readonly FGameTag AbilityReceiveDamage = new("Game.Event.ReceiveDamage");
     
+    /* ---- 技能分组 ---- */
+    public static readonly FGameTag AbilityAttack = new("Game.AbilityGroup.Attack");
+    public static readonly FGameTag AbilityAutoTrigger = new("Game.AbilityGroup.AutoTrigger");
+    
     
     /* ---- 动画事件 ---- */
     public static readonly FGameTag AnimatorFireEvent = new("Animator.Event.Fire");
@@ -58,8 +62,6 @@ public static class TDGameTags
     public static readonly FGameTag AnimDead = new("Animator.Animation.Dead");
     public static readonly FGameTag AnimPSkill = new("Animator.Animation.PSkill");
 
-
-
     
 
     /* ---- 关系所属 ---- */
@@ -67,6 +69,6 @@ public static class TDGameTags
     public static readonly FGameTag IsAlly = new("Game.Relation.IsAlly");
     
     
-    /* ---- 关系所属 ---- */
+    /* ---- 数据传递 ---- */
     public static readonly FGameTag AbilityTarget = new("Data.Ability.Target");
 }

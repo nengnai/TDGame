@@ -312,5 +312,9 @@ public class CharacterStats : MonoBehaviour, ICharacterDebugString
 
 public class CharacterTargetData : GeneralData
 {
+    public CharacterTargetData(CharacterStats InStats)
+    {
+        Stats = InStats;
+    }
     public CharacterStats Stats;
 }

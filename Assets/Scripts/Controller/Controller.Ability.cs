@@ -4,6 +4,11 @@ using Pathfinding;
 using TDGameLibrary;
 using UnityEngine;
 
+public interface IAutoTriggerInterface
+{
+    void TryToAutoTrigger(Controller TC);
+}
+
 public partial class Controller : MonoBehaviour
 {
     void UpdateAttackState()
@@ -11,17 +16,6 @@ public partial class Controller : MonoBehaviour
         if (ASC.Tags.HasTagExact(TDGameTags.IsStun) || ASC.Tags.HasTagExact(TDGameTags.IsDead))
         {
             停止攻击();
-        }
-    }
-    void 检测技能触发()
-    {
-        MyTarget = SearchingTarget.ScanWithWeapon(普攻实例);
-        ASC.ActivateAbility(普攻);
-        if(MyStats.PSkills.Count == 0) return;
-
-        foreach(var PSkill in MyStats.PSkillsHandle)
-        {
-            ASC.ActivateAbility(PSkill);
         }
     }
     
@@ -38,5 +32,17 @@ public partial class Controller : MonoBehaviour
     {
         ASC.ActivateAbility(普攻);
         ASC.Tags.AddTag(TDGameTags.IsAttack);
+    }
+
+    void AutoTriggerAbility()
+    {
+        if (!ASC.GetAbilityHandleByTag(TDGameTags.AbilityAutoTrigger, out var Handles)) return;
+        foreach (FAbilityHandle Handle in Handles)
+        {
+            if (!ASC.GetAbilitySpec(Handle, out var Spec)) continue;
+            var GA = Spec.Instance as IAutoTriggerInterface;
+            if (GA == null) continue;
+            ASC.ExecuteWithContext(Spec, GA.TryToAutoTrigger, this);
+        }
     }
 }

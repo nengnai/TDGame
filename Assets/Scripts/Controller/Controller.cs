@@ -6,12 +6,12 @@ using UnityEngine;
 
 public partial class Controller : MonoBehaviour
 {
-    private CharacterStats MyStats;
+    [DoNotSerialize] public CharacterStats MyStats;
     [DoNotSerialize] public CharacterStats MyTarget;
-    private SearchingTarget 寻敌系统;
-    private AbilitySystemComponent ASC;
-    private FollowerEntity 寻路系统;
-    private SearchingTarget SearchingTarget;
+    [DoNotSerialize] public SearchingTarget 寻敌系统;
+    [DoNotSerialize] public AbilitySystemComponent ASC;
+    [DoNotSerialize] public FollowerEntity 寻路系统;
+    [DoNotSerialize] public SearchingTarget SearchingTarget;
     [DoNotSerialize] public Animator 动画控制器;
     
     
@@ -32,8 +32,6 @@ public partial class Controller : MonoBehaviour
         寻路系统 = GetComponentInParent<FollowerEntity>();
         动画控制器 = GetComponent<Animator>();
         
-        普攻 = ASC.AddAbility(MyStats.NormalAttack);
-        普攻实例 = ASC.GetLiveAbility(普攻) as GA_BaseAttack;
         SearchingTarget = GetComponent<SearchingTarget>();
         
         MyStats.Death += Death;
@@ -41,6 +39,9 @@ public partial class Controller : MonoBehaviour
     
     void Start()
     {
+        普攻 = ASC.AddAbility(MyStats.NormalAttack);
+        普攻实例 = ASC.GetLiveAbility(普攻) as GA_BaseAttack;
+        
         停止攻击();
         停止移动();
         UpdateTimerHandle = TimerSubsystem.GetSubsystem().AddTimer(检测周期时间, true, false, LongTimeUpdate);
@@ -63,7 +64,7 @@ public partial class Controller : MonoBehaviour
     
     void LongTimeUpdate()
     {
-        检测技能触发();
+        AutoTriggerAbility();
         UpdateAttackState();
     }
     

@@ -17,11 +17,12 @@ public partial class GameAbility : ScriptableObject
     public InstantiationPolicy Policy;
     
 
+    public GameTagContainer OwnTags = new(); // 技能本身带的 Tags
     public GameTagContainer RequiredTags = new(); // 激活技能需要的 tags
     public GameTagContainer BlockedByTags = new(); // 有这些 tags 技能无法激活
     public GameTagContainer BlockingTags = new(); // 技能激活时拒绝让有这些 tags 的技能激活
     public GameTagContainer CancelTags = new(); // 激活时要打断目标身上有这些 tags 的技能（眩晕）
-    public GameTagContainer OwnTags = new(); // 激活时给目标身上挂的 Tags
+    public GameTagContainer AddTags = new(); // 激活时给目标身上挂的 Tags
 
     /* 运行时上下文 */
     [NonSerialized] public AbilitySystemComponent Owner;
@@ -64,6 +65,7 @@ public partial class GameAbility : ScriptableObject
      */
     public virtual void Activate(GeneralDataContainer ActiveData) {}
 
+    public virtual void UpdateAbilityData(GeneralDataContainer ActiveData) { }
     
     public virtual void Cancel()
     {
