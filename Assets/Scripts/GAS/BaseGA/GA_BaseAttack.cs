@@ -35,6 +35,8 @@ public class GA_BaseAttack : GameAbility, IWeaponAttackInterface, IAutoTriggerIn
         OwnTags.AddTag(TDGameTags.AbilityAttack);
         OwnTags.AddTag(TDGameTags.AbilityAutoTrigger);
         
+        AddTags.AddTag(TDGameTags.IsAttack);
+        
         // 禁止移动时开火
         CancelTags.AddTag(TDGameTags.IsMove);
         CancelTags.AddTag(TDGameTags.IsStun);
@@ -67,9 +69,10 @@ public class GA_BaseAttack : GameAbility, IWeaponAttackInterface, IAutoTriggerIn
     public override bool CheckTargetData(GeneralDataContainer ActiveData)
     {
         if (!base.CheckTargetData(ActiveData)) return false;
-        var Target = ActiveData.Get<CharacterTargetData>(TDGameTags.AbilityTarget);
-        if (Target == null) return false;
-        if (Vector3.Distance(Owner.transform.position, Target.Stats.transform.position) > GetShootRange()) return false;
+        CharacterStats Target = ActiveData.Get<CharacterTargetData>(TDGameTags.AbilityTarget).Stats;
+        if (!Target) return false;
+        if (!Owner) return false;
+        if (Vector3.Distance(Owner.transform.position, Target.transform.position) > GetShootRange()) return false;
         return true;
     }
 
@@ -78,7 +81,7 @@ public class GA_BaseAttack : GameAbility, IWeaponAttackInterface, IAutoTriggerIn
         base.Activate(ActiveData);
 
         UpdateAbilityData(ActiveData);
-        if(TargetStats == null)
+        if(!TargetStats)
         {
             EndAbility();
             return;
@@ -153,7 +156,7 @@ public class GA_BaseAttack : GameAbility, IWeaponAttackInterface, IAutoTriggerIn
 
         return;
         
-        EndAbility: EndAbility();
+        EndAbility: Owner.EndAbility(Handle);
     }
 
     // 最终射击代码
