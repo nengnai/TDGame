@@ -248,7 +248,7 @@ public partial class AbilitySystemComponent : MonoBehaviour
     public bool UpdateAbilityData(GameAbilitySpec Spec, in GeneralDataContainer ActiveData)
     {
         if (bIsAbilityActivating) { return false; }
-        if (Spec.IsActive) { return false; }
+        if (!Spec.IsActive) { return false; }
         GameAbility TempInstance = Spec.Instance ?? Spec.Config;
         if (!TempInstance) { return false; }
         ExecuteWithContext(Spec, TempInstance.UpdateAbilityData, ActiveData);
